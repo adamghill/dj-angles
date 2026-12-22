@@ -82,7 +82,9 @@ def test_get_template_loaders_can_be_imported():
 
 
 def test_get_template_loaders_with_bird_without_a_loader():
-    with patch("dj_angles.settings.is_module_available", side_effect=lambda name: name == "django_bird"):
+    with patch(
+        "dj_angles.settings.is_module_available", side_effect=lambda name: name == "django_bird"
+    ):
         loaders = get_template_loaders(cached=False)
 
     assert "django_bird.loader.BirdLoader" not in loaders

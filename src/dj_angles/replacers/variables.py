@@ -50,7 +50,12 @@ def replace_variables(html: str) -> str:
             # A (true_value) must exist (index > 0)
             # B (condition) must exist (between if and else)
             # C (false_value) must exist (after else)
-            if if_index < else_index and if_index > 0 and (else_index - if_index > 1) and else_index < len(tokens) - 1:
+            if (
+                if_index < else_index
+                and if_index > 0
+                and (else_index - if_index > 1)
+                and else_index < len(tokens) - 1
+            ):
                 true_value = " ".join(tokens[:if_index])
                 condition = " ".join(tokens[if_index + 1 : else_index])
                 false_value = " ".join(tokens[else_index + 1 :])
@@ -108,9 +113,7 @@ def replace_variables(html: str) -> str:
 
                 default_value_final = process_value(default_value)
 
-                replacement = (
-                    f"{{% if {variable_part} %}}{{{{ {variable_part} }}}}{{% else %}}{default_value_final}{{% endif %}}"
-                )
+                replacement = f"{{% if {variable_part} %}}{{{{ {variable_part} }}}}{{% else %}}{default_value_final}{{% endif %}}"
 
                 edits.append(
                     AtomicEdit(

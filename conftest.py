@@ -43,7 +43,7 @@ def pytest_configure():
                 },
             },
         ],
-        SECRET_KEY="this-is-a-secret",
+        SECRET_KEY="this-is-a-secret",  # noqa: S106 - only for tests
         DATABASES={
             "default": {
                 "ENGINE": "django.db.backends.sqlite3",
@@ -70,6 +70,3 @@ def reset_settings(settings):
     # Clear the caches before every test
     clear_tag_map()
     clear_models()
-
-    # Run test
-    yield

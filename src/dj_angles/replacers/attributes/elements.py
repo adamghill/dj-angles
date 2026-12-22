@@ -112,7 +112,9 @@ class Element:
     def make_edit(self, content: str, *, replace: bool = False) -> AtomicEdit:
         """Convenience: insert ``content`` at ``tag_start``, optionally replacing the opening tag."""
         if replace:
-            return AtomicEdit(position=self.tag_start, content=content, is_insert=False, end_position=self.tag_end)
+            return AtomicEdit(
+                position=self.tag_start, content=content, is_insert=False, end_position=self.tag_end
+            )
         return AtomicEdit(position=self.tag_start, content=content)
 
     @staticmethod

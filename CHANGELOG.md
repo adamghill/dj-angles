@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Breaking:** Remove support for Python 3.10 and for Django before 5.2.
 - **Breaking:** Escape the output of `{% call %}` and `{% model %}` in the same way as `{{ variable }}`. Return HTML from a function with `format_html` or `mark_safe`.
 - **Breaking:** Replace what is inside of `ajax-form` for `swap='innerHTML'`. It used to replace the whole element.
 - Fix dictionary arguments of `{% call %}`, `{% model %}` and `{% view %}` keeping the values from the first render, which could show one user's data to another user.

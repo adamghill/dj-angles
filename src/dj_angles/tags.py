@@ -86,10 +86,9 @@ class Tag:
         if self.tag_name.endswith("!"):
             self.tag_name = self.tag_name[:-1]
             self.is_shadow = True
-        elif self.attributes:
-            if self.attributes.has(SHADOW_ATTRIBUTE_KEY):
-                self.is_shadow = True
-                self.attributes.remove(SHADOW_ATTRIBUTE_KEY)
+        elif self.attributes and self.attributes.has(SHADOW_ATTRIBUTE_KEY):
+            self.is_shadow = True
+            self.attributes.remove(SHADOW_ATTRIBUTE_KEY)
 
         if self.attributes.has("no-wrap"):
             self.is_wrapped = False
@@ -97,14 +96,15 @@ class Tag:
 
         if self.tag_name == "error-boundary":
             self.is_error_boundary = True
-        elif self.tag_name in ERROR_BOUNDARY_TAG_NAMES and self.attributes.has(ERROR_BOUNDARY_ATTRIBUTE_KEY):
+        elif self.tag_name in ERROR_BOUNDARY_TAG_NAMES and self.attributes.has(
+            ERROR_BOUNDARY_ATTRIBUTE_KEY
+        ):
             self.is_error_boundary = True
             self.attributes.remove(ERROR_BOUNDARY_ATTRIBUTE_KEY)
 
-        if self.is_error_boundary:
-            if attribute := self.attributes.get(DEFAULT_ATTRIBUTE_KEY):
-                self.error_fallback = dequotify(attribute.value or "")
-                self.attributes.remove(DEFAULT_ATTRIBUTE_KEY)
+        if self.is_error_boundary and (attribute := self.attributes.get(DEFAULT_ATTRIBUTE_KEY)):
+            self.error_fallback = dequotify(attribute.value or "")
+            self.attributes.remove(DEFAULT_ATTRIBUTE_KEY)
 
         if get_setting("lower_case_tag", default=False) is True:
             self.tag_name = self.tag_name.lower()
@@ -128,7 +128,6 @@ class Tag:
     def parse_attributes(self):
         """Creates `Attributes` based on the template tag arguments."""
 
-        # print("self._template_tag_args", self._template_tag_args)
         self.attributes = Attributes(self._template_tag_args)
 
         if self.is_shadow and self.attributes.has(SHADOW_ATTRIBUTE_KEY):
@@ -258,8 +257,7 @@ class Tag:
             wrapping_tag_name = wrapping_tag_name[0:extension_idx]
 
         # Remove shadow bang
-        if wrapping_tag_name.endswith("!"):
-            wrapping_tag_name = wrapping_tag_name[:-1]
+        wrapping_tag_name = wrapping_tag_name.removesuffix("!")
 
         return wrapping_tag_name
 
@@ -302,7 +300,8 @@ class Tag:
         """Whether the Django template tag is `include`."""
 
         return (
-            callable(self.django_template_tag) and getattr(self.django_template_tag, "__name__", None) == "map_include"
+            callable(self.django_template_tag)
+            and getattr(self.django_template_tag, "__name__", None) == "map_include"
         )
 
     @property

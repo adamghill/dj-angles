@@ -26,7 +26,9 @@ def _validate_template(html: str, origin: Origin | None = None) -> None:
     inner_html_template.render(context=Context())
 
 
-def _find_closing_tag(html: str, tag_regex: re.Pattern, tag_name: str, position: int) -> re.Match | None:
+def _find_closing_tag(
+    html: str, tag_regex: re.Pattern, tag_name: str, position: int
+) -> re.Match | None:
     """Find the end tag for a start tag, skipping over nested tags with the same name.
 
     Args:
@@ -57,7 +59,9 @@ def _find_closing_tag(html: str, tag_regex: re.Pattern, tag_name: str, position:
     return None
 
 
-def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_start_tag: bool = True) -> str:
+def replace_tags(
+    html: str, *, origin: Origin | None = None, raise_for_missing_start_tag: bool = True
+) -> str:
     """Get a list of tag replacements based on the template HTML.
 
     Args:
@@ -91,7 +95,9 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
         template_tag_args = match.group("template_tag_args").strip()
         template_tag_args = replace_newlines(template_tag_args, " ")
 
-        if (map_explicit_tags_only or tag_map.get(None) is None) and tag_name.lower() not in tag_map:
+        if (
+            map_explicit_tags_only or tag_map.get(None) is None
+        ) and tag_name.lower() not in tag_map:
             continue
 
         tag = Tag(
@@ -129,7 +135,9 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
             if getattr(tag, "is_error_boundary", False):
                 closing_match = _find_closing_tag(html, tag_regex, tag.tag_name, end_of_include_tag)
             else:
-                closing_match = re.compile(rf"</{initial_tag_regex}").search(html, end_of_include_tag)
+                closing_match = re.compile(rf"</{initial_tag_regex}").search(
+                    html, end_of_include_tag
+                )
 
             if closing_match:
                 inner_html = html[end_of_include_tag : closing_match.start()].strip()
@@ -151,14 +159,19 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
 
                     if (
                         getattr(tag, "is_error_boundary", False)
-                        and get_setting(key_path="error_boundaries", setting_name="enabled", default=True) is True
+                        and get_setting(
+                            key_path="error_boundaries", setting_name="enabled", default=True
+                        )
+                        is True
                     ):
                         # Skip processing the inner tags in the main loop since we are handling them recursively/here
                         matches_to_skip = len(re.findall(tag_regex, raw_inner))
 
                         try:
                             parsed_inner_html = replace_tags(
-                                inner_html, origin=origin, raise_for_missing_start_tag=raise_for_missing_start_tag
+                                inner_html,
+                                origin=origin,
+                                raise_for_missing_start_tag=raise_for_missing_start_tag,
                             )
 
                             # Parse the inner HTML and create a template to check for syntax errors
@@ -193,7 +206,10 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
                             # stripped content
                             edits.append(
                                 AtomicEdit(
-                                    position=inner_start_pos, content="", is_insert=False, end_position=inner_end_pos
+                                    position=inner_start_pos,
+                                    content="",
+                                    is_insert=False,
+                                    end_position=inner_end_pos,
                                 )
                             )
 
@@ -206,7 +222,12 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
                 raise e
 
         edits.append(
-            AtomicEdit(position=match.start(), content=django_template_tag, is_insert=False, end_position=match.end())
+            AtomicEdit(
+                position=match.start(),
+                content=django_template_tag,
+                is_insert=False,
+                end_position=match.end(),
+            )
         )
 
     return apply_edits(html, edits)

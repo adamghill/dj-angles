@@ -85,7 +85,7 @@ def test_model_model_collision_warning(mock_apps, caplog):
     mock_apps.get_app_configs.return_value = [app1, app2]
 
     with caplog.at_level("WARNING"):
-        models = get_models()
+        get_models()
 
     assert "Model name collision: Product" in caplog.text
     assert "Using inventory" in caplog.text  # Should mention the new app label

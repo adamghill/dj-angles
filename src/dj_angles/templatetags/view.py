@@ -76,7 +76,11 @@ class ViewNode(CallNode):
             # Handle class-based views for imported objects
             if isinstance(obj, type) and issubclass(obj, View):
                 view_func = obj.as_view()
-            elif callable(obj) and getattr(obj, "__name__", "") == "as_view" and inspect.ismethod(obj):
+            elif (
+                callable(obj)
+                and getattr(obj, "__name__", "") == "as_view"
+                and inspect.ismethod(obj)
+            ):
                 view_func = obj()
 
         response = view_func(context["request"], *args, **kwargs)
@@ -94,7 +98,7 @@ class ViewNode(CallNode):
         return content
 
 
-def do_view(parser, token) -> ViewNode:  # noqa: ARG001
+def do_view(parser, token) -> ViewNode:
     """
     Parses the token to get all the pieces needed to call the view.
 

@@ -124,7 +124,7 @@ Use a sibling element with `dj-empty` to render content when the loop has no ite
 
 An explicit `dj-endfor` on the closing tag can be used instead of relying on automatic `{% endfor %}` insertion:
 
-```html
+```
 <li dj-for="i in items">{{ i }}</li dj-endfor>
 ```
 

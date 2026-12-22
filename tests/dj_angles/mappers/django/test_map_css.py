@@ -28,7 +28,9 @@ def test_href_attribute():
 
 
 def test_href_second_attribute():
-    expected = "<link href=\"{% static 'css/style.css' %}\" invalid='css/style1.css' rel=\"stylesheet\" />"
+    expected = (
+        "<link href=\"{% static 'css/style.css' %}\" invalid='css/style1.css' rel=\"stylesheet\" />"
+    )
 
     html = "<dj-css invalid='css/style1.css' href='css/style.css' />"
     tag = create_tag(html)

@@ -79,7 +79,9 @@ def test_end_tag_without_a_start_tag():
 
 
 def test_end_tag_that_does_not_match():
-    with pytest.raises(InvalidEndTagError, match=r"^</dj-include> does not match <dj-block 'a'> in index.html$"):
+    with pytest.raises(
+        InvalidEndTagError, match=r"^</dj-include> does not match <dj-block 'a'> in index.html$"
+    ):
         convert_template("<dj-block 'a'></dj-include>", origin=Origin("index.html"))
 
 
@@ -96,7 +98,7 @@ def test_empty_tag_prefix(settings):
         ("no-wrap", '<slot name="a"><b slot="a">c</b></slot>'),
         (
             "shadow",
-            "<dj-slot><template shadowrootmode='open'><slot name=\"a\"><b slot=\"a\">c</b></slot></template></dj-slot>",
+            '<dj-slot><template shadowrootmode=\'open\'><slot name="a"><b slot="a">c</b></slot></template></dj-slot>',
         ),
     ],
 )

@@ -120,8 +120,8 @@ def test_bench_tokenize_list(benchmark):
 # ---------------------------------------------------------------------------
 # Finding 3: Attributes.__str__ O(n²) string build
 #
-# Current: s = f"{s} {attribute}" in a loop — quadratic for large attr counts.
-# Proposed: " ".join(...)
+# Currently a loop with `s = f"{s} {attribute}"` — quadratic for large attr counts.
+# Proposed is to use `" ".join(...)`.
 # Tested with a realistic number of attributes (5).
 # ---------------------------------------------------------------------------
 
@@ -152,7 +152,7 @@ def test_bench_attrs_str_join(benchmark):
 # ---------------------------------------------------------------------------
 # Finding 4: Attributes.__getitem__ / pop materialise a full list each call
 #
-# list(self._attributes.keys())[index] and list(self._attributes.values())[index]
+# Both list(self._attributes.keys())[index] and list(self._attributes.values())[index]
 # allocate a throw-away list every access. next(iter(...)) avoids the allocation
 # for index=0 (the only value used in practice).
 # ---------------------------------------------------------------------------
@@ -232,11 +232,8 @@ def _convert_stringio(s: str) -> str:
 
 
 def _convert_iter(s: str) -> str:
-    """Proposed: iterate the string directly, accumulate into a list."""
-    parts = []
-    for c in s:
-        parts.append(c.lower())
-    return "".join(parts)
+    """Proposed: iterate the string directly, collect into a list."""
+    return "".join([c.lower() for c in s])
 
 
 def test_bench_caseconverter_stringio(benchmark):

@@ -1,4 +1,5 @@
 import ast
+import contextlib
 import logging
 from dataclasses import dataclass, field
 
@@ -48,7 +49,9 @@ class ParsedFunction:
         self.parse_function()
 
     def parse_function(self):
-        for token in yield_tokens(self.function_name, ".", handle_quotes=True, handle_parenthesis=True):
+        for token in yield_tokens(
+            self.function_name, ".", handle_quotes=True, handle_parenthesis=True
+        ):
             portion = Portion(token)
 
             self.portions.append(portion)
@@ -119,11 +122,8 @@ def eval_value(value):
 
     # Parse and cast any values
     if isinstance(value, str | ast.AST):
-        try:
+        with contextlib.suppress(SyntaxError, ValueError):
             value = ast.literal_eval(value)
-        except (SyntaxError, ValueError):
-            # Ignore certain errors
-            pass
 
     return value
 

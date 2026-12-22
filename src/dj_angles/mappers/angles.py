@@ -76,11 +76,12 @@ def map_call(tag: "Tag", template_tag_name: str = "call") -> str:
     code = dequotify(tag.pop_attribute_value_or_first_key("code"))
     context_template_variable_attr = tag.attributes.get("as")
 
-    if context_template_variable_attr is not None:
-        if hasattr(context_template_variable_attr, "value") and context_template_variable_attr.value:
-            context_template_variable = dequotify(context_template_variable_attr.value)
+    if context_template_variable_attr is not None and (
+        hasattr(context_template_variable_attr, "value") and context_template_variable_attr.value
+    ):
+        context_template_variable = dequotify(context_template_variable_attr.value)
 
-            return f"{{% {template_tag_name} {code} as {context_template_variable} %}}"
+        return f"{{% {template_tag_name} {code} as {context_template_variable} %}}"
 
     return f"{{% {template_tag_name} {code} %}}"
 
@@ -155,10 +156,11 @@ def map_view(tag: "Tag", template_tag_name: str = "view") -> str:
     name = dequotify(tag.pop_attribute_value_or_first_key("name"))
     context_template_variable_attr = tag.attributes.get("as")
 
-    if context_template_variable_attr is not None:
-        if hasattr(context_template_variable_attr, "value") and context_template_variable_attr.value:
-            context_template_variable = dequotify(context_template_variable_attr.value)
+    if context_template_variable_attr is not None and (
+        hasattr(context_template_variable_attr, "value") and context_template_variable_attr.value
+    ):
+        context_template_variable = dequotify(context_template_variable_attr.value)
 
-            return f"{{% {template_tag_name} {name} as {context_template_variable} %}}"
+        return f"{{% {template_tag_name} {name} as {context_template_variable} %}}"
 
     return f"{{% {template_tag_name} {name} %}}"

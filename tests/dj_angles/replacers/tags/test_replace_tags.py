@@ -18,7 +18,7 @@ def _shadowify(s: str) -> str:
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<dj-extends 'base.html' />",
             replacement="{% extends 'base.html' %}",
@@ -123,7 +123,7 @@ def _shadowify(s: str) -> str:
             original="</dj-block content>",
             replacement="{% endblock content %}",
         ),
-    ),
+    ],
 )
 def test_typical(original, replacement):
     actual = replace_tags(original, raise_for_missing_start_tag=False)
@@ -132,12 +132,12 @@ def test_typical(original, replacement):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<dj-include 'partial' />",
             replacement="<dj-partial>{% include 'partial.html' %}</dj-partial>",
         ),
-    ),
+    ],
 )
 def test_no_extension(original, replacement):
     actual = replace_tags(original, raise_for_missing_start_tag=False)
@@ -146,7 +146,7 @@ def test_no_extension(original, replacement):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<$fake-partial />",
             replacement="<dj-fake-partial>{% include 'fake-partial.html' %}</dj-fake-partial>",
@@ -165,9 +165,9 @@ def test_no_extension(original, replacement):
         ),
         Params(
             original="<$directory/fake-partial />",
-            replacement="<dj-directory-fake-partial>{% include 'directory/fake-partial.html' %}</dj-directory-fake-partial>",  # noqa: E501
+            replacement="<dj-directory-fake-partial>{% include 'directory/fake-partial.html' %}</dj-directory-fake-partial>",
         ),
-    ),
+    ],
 )
 def test_initial_tag_regex(original, replacement, settings):
     settings.ANGLES = {"initial_tag_regex": r"(dj-|\$)"}
@@ -178,12 +178,12 @@ def test_initial_tag_regex(original, replacement, settings):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<Partial />",
             replacement="<dj-partial>{% include 'Partial.html' %}</dj-partial>",
         ),
-    ),
+    ],
 )
 def test_initial_tag_regex_for_react_style(original, replacement, settings):
     settings.ANGLES = {
@@ -198,12 +198,12 @@ def test_initial_tag_regex_for_react_style(original, replacement, settings):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<Thing />",
             replacement="<dj-thing>{% include 'thing.html' %}</dj-thing>",
         ),
-    ),
+    ],
 )
 def test_lower_case_tag(original, replacement, settings):
     settings.ANGLES = {"initial_tag_regex": r"(dj-|(?=[A-Z]))", "lower_case_tag": True}
@@ -214,7 +214,7 @@ def test_lower_case_tag(original, replacement, settings):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<PartialOne />",
             replacement="<dj-partial-one>{% include 'partial-one.html' %}</dj-partial-one>",
@@ -223,7 +223,7 @@ def test_lower_case_tag(original, replacement, settings):
             original="<PartialTwo />",
             replacement="<dj-partial-two>{% include 'partial-two.html' %}</dj-partial-two>",
         ),
-    ),
+    ],
 )
 def test_kebab_case_tag(original, replacement, settings):
     settings.ANGLES = {"initial_tag_regex": r"(?=[A-Z])", "kebab_case_tag": True}
@@ -234,12 +234,12 @@ def test_kebab_case_tag(original, replacement, settings):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<blob 'partial.html' />",
             replacement="{% include 'partial.html' %}",
         ),
-    ),
+    ],
 )
 def test_mappers_string(original, replacement, settings):
     settings.ANGLES = {
@@ -256,17 +256,17 @@ def test_mappers_string(original, replacement, settings):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<blob />",
             replacement="blob2",
         ),
-    ),
+    ],
 )
 def test_mappers_callable(original, replacement, settings):
     settings.ANGLES = {
         "initial_tag_regex": None,
-        "mappers": {"blob": lambda tag: "blob2"},  # noqa: ARG005
+        "mappers": {"blob": lambda tag: "blob2"},
     }
     clear_tag_map()
 
@@ -276,7 +276,7 @@ def test_mappers_callable(original, replacement, settings):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<dj-image 'img/blob.png' />",
             replacement="<img src=\"{% static 'img/blob.png' %}\" />",
@@ -285,7 +285,7 @@ def test_mappers_callable(original, replacement, settings):
             original="<dj-image 'img/test.jpg' id=\"test\" />",
             replacement='<img src="{% static \'img/test.jpg\' %}" id="test" />',
         ),
-    ),
+    ],
 )
 def test_image(original, replacement):
     actual = replace_tags(original, raise_for_missing_start_tag=False)
@@ -294,12 +294,12 @@ def test_image(original, replacement):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<dj-css 'css/style.css' />",
             replacement='<link href="{% static \'css/style.css\' %}" rel="stylesheet" />',
         ),
-    ),
+    ],
 )
 def test_css(original, replacement):
     actual = replace_tags(original, raise_for_missing_start_tag=False)

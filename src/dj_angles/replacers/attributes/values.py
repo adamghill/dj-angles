@@ -30,7 +30,12 @@ def replace_values(html: str) -> str:
     elements: list[Element] = []
 
     for match in re.finditer(attr_pattern, html):
-        condition = match.group("double_quote") or match.group("single_quote") or match.group("unquoted") or ""
+        condition = (
+            match.group("double_quote")
+            or match.group("single_quote")
+            or match.group("unquoted")
+            or ""
+        )
 
         if not condition:
             attr_name = match.group(1)

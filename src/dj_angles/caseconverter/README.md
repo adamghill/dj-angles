@@ -10,7 +10,7 @@ A robust python package for transforming string cases such as `Hello, world!` in
 ```python
 from caseconverter import camelcase
 
-camelcase("Hello, world!") # output: helloWorld
+camelcase("Hello, world!")  # output: helloWorld
 ```
 
 ## Available conversions
@@ -54,7 +54,6 @@ helloworld
 ### `kebabcase`
 
 ```python
-
 from caseconverter import kebabcase
 
 kebabcase("Hello, world!")
@@ -112,7 +111,7 @@ Punctuation is stripped when doing a case conversion. However, should you
 wish to keep the punctuation you can do so by passing `strip_punctuation=False`.
 
 ```python
-camelcase("Hello, world!", strip_punctuation=False) # output: hello,World!
+camelcase("Hello, world!", strip_punctuation=False)  # output: hello,World!
 ```
 
 ### Delimeter customization
@@ -128,7 +127,7 @@ set of delimiters.
 
 ```python
 # Use a pipe `|` as the only delimiter.
-camelcase("Hello,|world!", delims="|") # output: helloWorld
+camelcase("Hello,|world!", delims="|")  # output: helloWorld
 ```
 
 ## Behavior

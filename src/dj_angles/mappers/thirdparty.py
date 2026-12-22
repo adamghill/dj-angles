@@ -1,3 +1,4 @@
+import contextlib
 import logging
 from typing import TYPE_CHECKING
 
@@ -24,10 +25,8 @@ def map_bird(tag: "Tag") -> str:
     template_file = tag.tag_name
 
     if template_file == "bird":
-        try:
+        with contextlib.suppress(MissingAttributeError):
             template_file = tag.pop_attribute_value_or_first_key("template")
-        except MissingAttributeError:
-            pass
 
     django_template_tag = f"{{% bird {template_file}"
 

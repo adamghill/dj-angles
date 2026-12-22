@@ -9,7 +9,9 @@ logger = logging.getLogger(__name__)
 
 
 class NodeListRenderer:
-    def __init__(self, nodelist: NodeList, parsed_function: ParsedFunction, *, include_context: bool = False):
+    def __init__(
+        self, nodelist: NodeList, parsed_function: ParsedFunction, *, include_context: bool = False
+    ):
         self.nodelist = nodelist
         self.parsed_function = parsed_function
         self.include_context = include_context
@@ -19,7 +21,9 @@ class NodeListRenderer:
 
 
 class TemplateNode(Node):
-    def __init__(self, nodelist: NodeList, parsed_function: ParsedFunction, *, include_context: bool = False):
+    def __init__(
+        self, nodelist: NodeList, parsed_function: ParsedFunction, *, include_context: bool = False
+    ):
         self.nodelist = nodelist
         self.parsed_function = parsed_function
         self.include_context = include_context
@@ -75,7 +79,7 @@ def do_template(parser, token) -> TemplateNode:
 
     include_context = False
 
-    if len(contents) == 3 and contents[1] == "with" and contents[2] == "context":  # noqa: PLR2004
+    if len(contents) == 3 and contents[1] == "with" and contents[2] == "context":
         include_context = True
 
     return TemplateNode(nodelist, parsed_function, include_context=include_context)

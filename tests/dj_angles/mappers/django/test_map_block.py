@@ -74,10 +74,8 @@ def test_missing_attributes_throws_exception():
     html = "<dj-block>"
     tag = create_tag(html)
 
-    with pytest.raises(Exception) as e:
+    with pytest.raises(Exception, match=r"^Missing name$"):
         map_block(tag=tag)
-
-    assert str(e.value) == "Missing name"
 
 
 def test_endblock_mismatch_throws_exception():

@@ -38,13 +38,13 @@ def get_models() -> dict:
 
 
 def clear_models() -> None:
-    global models  # noqa: PLW0603
+    global models
     models = None
 
 
 class ModelNode(CallNode):
     def render(self, context):
-        global models  # noqa: PLW0603
+        global models
 
         if models is None:
             models = get_models()

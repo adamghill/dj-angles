@@ -28,7 +28,11 @@ def mask_comments(html: str, initial_tag_regex: str = r"(dj-)") -> tuple[str, li
         r"|(?P<dj_comment_end></" + initial_tag_regex + r"comment>)"
         r"|(?P<django_single>\{#.*?#\})"
         r"|(?P<django_verbatim>\{%\s*(?P<verbatim>verbatim(?:\s[^%]*?)?)\s*%\}.*?\{%\s*end(?P=verbatim)\s*%\})"
-        r"|<" + initial_tag_regex + r"verbatim\s*>(?P<dj_verbatim>.+?)</" + initial_tag_regex + r"verbatim\s*>",
+        r"|<"
+        + initial_tag_regex
+        + r"verbatim\s*>(?P<dj_verbatim>.+?)</"
+        + initial_tag_regex
+        + r"verbatim\s*>",
         flags=re.IGNORECASE | re.DOTALL,
     )
 
@@ -59,13 +63,12 @@ def mask_comments(html: str, initial_tag_regex: str = r"(dj-)") -> tuple[str, li
             elif match.group("dj_comment_end"):
                 nesting_depth -= 1
 
-                if nesting_depth == 0:
-                    if active_comment_start is not None:
-                        full_comment = html[active_comment_start : match.end()]
-                        comments.append(full_comment)
-                        masked_html_parts.append(f"__DJ_ANGLES_COMMENT_{len(comments) - 1}__")
-                        active_comment_start = None
-                        last_pos = match.end()
+                if nesting_depth == 0 and active_comment_start is not None:
+                    full_comment = html[active_comment_start : match.end()]
+                    comments.append(full_comment)
+                    masked_html_parts.append(f"__DJ_ANGLES_COMMENT_{len(comments) - 1}__")
+                    active_comment_start = None
+                    last_pos = match.end()
             continue
 
         # Not currently in any comment, looking for start
@@ -127,7 +130,11 @@ def unmask_comments(html: str, comments: list[str], initial_tag_regex: str = r"(
     """
 
     dj_comment_pattern = re.compile(
-        r"<" + initial_tag_regex + r"comment(?:\s[^>]*)?>(?P<content>.*)</" + initial_tag_regex + r"comment>",
+        r"<"
+        + initial_tag_regex
+        + r"comment(?:\s[^>]*)?>(?P<content>.*)</"
+        + initial_tag_regex
+        + r"comment>",
         flags=re.IGNORECASE | re.DOTALL,
     )
 
