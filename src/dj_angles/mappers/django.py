@@ -1,3 +1,4 @@
+import contextlib
 import logging
 from typing import TYPE_CHECKING
 
@@ -92,10 +93,8 @@ def map_endblock(tag: "Tag", tag_name: str = "block") -> str:
         # Re-parse start tag attributes since it can empty from the previous parsing
         tag.start_tag.parse_attributes()
 
-        try:
+        with contextlib.suppress(MissingAttributeError):
             name = tag.start_tag.pop_attribute_value_or_first_key("name")
-        except MissingAttributeError:
-            pass
 
     if name:
         # The block tag doesn't actually want/need quoted strings per se, so remove them

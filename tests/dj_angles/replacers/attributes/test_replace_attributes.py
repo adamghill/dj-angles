@@ -13,11 +13,7 @@ Params = namedtuple(
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
-        Params(
-            original="<div dj-if='condition'>content</div>",
-            replacement="{% if condition %}<div>content</div>{% endif %}",
-        ),
+    [
         Params(
             original="<div dj-if='condition'>content</div>",
             replacement="{% if condition %}<div>content</div>{% endif %}",
@@ -28,7 +24,9 @@ Params = namedtuple(
         ),
         Params(
             original=("<div dj-if='c1'>1</div><div dj-elif='c2'>2</div><div dj-else>3</div>"),
-            replacement=("{% if c1 %}<div>1</div>{% elif c2 %}<div>2</div>{% else %}<div>3</div>{% endif %}"),
+            replacement=(
+                "{% if c1 %}<div>1</div>{% elif c2 %}<div>2</div>{% else %}<div>3</div>{% endif %}"
+            ),
         ),
         Params(
             original=("<div dj-if='c1'>1</div><div dj-else>2</div>"),
@@ -65,7 +63,7 @@ Params = namedtuple(
             original="<img dj-if='c1' /><img dj-else />",
             replacement="{% if c1 %}<img />{% else %}<img />{% endif %}",
         ),
-    ),
+    ],
 )
 def test_attributes(original, replacement):
     actual = replace_conditionals(original)

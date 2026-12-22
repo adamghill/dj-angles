@@ -43,7 +43,12 @@ def replace_loops(html: str) -> str:
         else:
             continue
 
-        expression = match.group("double_quote") or match.group("single_quote") or match.group("unquoted") or ""
+        expression = (
+            match.group("double_quote")
+            or match.group("single_quote")
+            or match.group("unquoted")
+            or ""
+        )
 
         if attr_type == "for" and not expression:
             attr_name = match.group(1)
@@ -85,7 +90,12 @@ def replace_loops(html: str) -> str:
             cleaned_tag = elem.remove_attribute()
             cleaned_tag = re.sub(r"\s*/>$", ">", cleaned_tag)
             edits.append(
-                AtomicEdit(position=elem.tag_start, content=cleaned_tag, is_insert=False, end_position=elem.tag_end)
+                AtomicEdit(
+                    position=elem.tag_start,
+                    content=cleaned_tag,
+                    is_insert=False,
+                    end_position=elem.tag_end,
+                )
             )
 
             original_was_self_closing = (
@@ -94,7 +104,9 @@ def replace_loops(html: str) -> str:
             if original_was_self_closing:
                 closing = f"</{elem.tag_name}>"
                 if elem.empty_sibling is None:
-                    edits.append(AtomicEdit(position=elem.tag_end, content=f"{closing}{{% endfor %}}"))
+                    edits.append(
+                        AtomicEdit(position=elem.tag_end, content=f"{closing}{{% endfor %}}")
+                    )
                 else:
                     edits.append(AtomicEdit(position=elem.tag_end, content=closing))
             elif elem.empty_sibling is None:
@@ -111,7 +123,12 @@ def replace_loops(html: str) -> str:
             cleaned_tag = elem.remove_attribute()
             cleaned_tag = re.sub(r"\s*/>$", ">", cleaned_tag)
             edits.append(
-                AtomicEdit(position=elem.tag_start, content=cleaned_tag, is_insert=False, end_position=elem.tag_end)
+                AtomicEdit(
+                    position=elem.tag_start,
+                    content=cleaned_tag,
+                    is_insert=False,
+                    end_position=elem.tag_end,
+                )
             )
             edits.append(AtomicEdit(position=elem.full_end, content="{% endfor %}"))
 
@@ -131,7 +148,12 @@ def replace_loops(html: str) -> str:
                 edits.append(AtomicEdit(position=elem.tag_start, content="{% endfor %}"))
                 cleaned_tag = elem.remove_attribute()
                 edits.append(
-                    AtomicEdit(position=elem.tag_start, content=cleaned_tag, is_insert=False, end_position=elem.tag_end)
+                    AtomicEdit(
+                        position=elem.tag_start,
+                        content=cleaned_tag,
+                        is_insert=False,
+                        end_position=elem.tag_end,
+                    )
                 )
 
     return apply_edits(html, edits)

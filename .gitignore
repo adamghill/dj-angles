@@ -8,3 +8,7 @@ TODO
 .coverage
 example/db.sqlite3
 docs/build
+.nox/
+.ruff_cache/
+.cache/
+.benchmarks/

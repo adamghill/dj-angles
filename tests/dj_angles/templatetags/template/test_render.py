@@ -71,7 +71,9 @@ this is a template -> {{ name }}
     with pytest.raises(TemplateSyntaxError) as e:
         template.render(Context({}))
 
-    assert e.exconly() == "django.template.exceptions.TemplateSyntaxError: Invalid number of arguments"
+    assert (
+        e.exconly() == "django.template.exceptions.TemplateSyntaxError: Invalid number of arguments"
+    )
 
 
 def test_template_tag_default_kwarg():

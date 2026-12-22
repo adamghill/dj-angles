@@ -21,23 +21,23 @@ def test_double_quote():
 def test_attribute():
     actual = Attributes("rel='stylesheet'")
 
-    assert "rel" == actual[0].key
-    assert "'stylesheet'" == actual[0].value
+    assert actual[0].key == "rel"
+    assert actual[0].value == "'stylesheet'"
 
 
 def test_attribute_with_equal():
     actual = Attributes("rel='style=sheet'")
 
-    assert "rel" == actual[0].key
-    assert "'style=sheet'" == actual[0].value
+    assert actual[0].key == "rel"
+    assert actual[0].value == "'style=sheet'"
 
 
 def test_get():
     attributes = Attributes("rel='style=sheet'")
     actual = attributes.get("rel")
 
-    assert "rel" == actual.key
-    assert "'style=sheet'" == actual.value
+    assert actual.key == "rel"
+    assert actual.value == "'style=sheet'"
 
 
 def test_multiple_attributes():
@@ -45,12 +45,12 @@ def test_multiple_attributes():
 
     assert len(actual) == 2
 
-    assert "'partial.html'" == actual[0].key
+    assert actual[0].key == "'partial.html'"
     assert actual[0].has_value is False
 
-    assert "rel" == actual[1].key
+    assert actual[1].key == "rel"
     assert actual[1].has_value is True
-    assert "'stylesheet'" == actual[1].value
+    assert actual[1].value == "'stylesheet'"
 
 
 def test_duplicate_attributes():
@@ -58,12 +58,12 @@ def test_duplicate_attributes():
 
     assert len(actual) == 2
 
-    assert "'partial.html'" == actual[0].key
+    assert actual[0].key == "'partial.html'"
     assert actual[0].has_value is False
 
-    assert "rel" == actual[1].key
+    assert actual[1].key == "rel"
     assert actual[1].has_value is True
-    assert "'stylesheet'" == actual[1].value
+    assert actual[1].value == "'stylesheet'"
 
 
 def test_remove():

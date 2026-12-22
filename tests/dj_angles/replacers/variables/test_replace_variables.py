@@ -13,7 +13,7 @@ Params = namedtuple(
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="{{ var or 'default' }}",
             replacement="{% if var %}{{ var }}{% else %}default{% endif %}",
@@ -34,7 +34,7 @@ Params = namedtuple(
             original="{{ var|default:'default' or 'default' }}",
             replacement="{% if var|default:'default' %}{{ var|default:'default' }}{% else %}default{% endif %}",
         ),
-    ),
+    ],
 )
 def test_or(original, replacement):
     actual = replace_variables(original)
@@ -43,7 +43,7 @@ def test_or(original, replacement):
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="{{ 'true' if var else 'false' }}",
             replacement="{% if var %}true{% else %}false{% endif %}",
@@ -77,14 +77,6 @@ def test_or(original, replacement):
             replacement="{% if cond %}{{ var2|default:'x' }}{% else %}{{ var3|default:'y' }}{% endif %}",
         ),
         Params(
-            original="{{ 'a'|upper if cond else 'b'|lower }}",
-            replacement="{% if cond %}{{ 'a'|upper }}{% else %}{{ 'b'|lower }}{% endif %}",
-        ),
-        Params(
-            original="{{ var2|default:'x' if cond else var3|default:'y' }}",
-            replacement="{% if cond %}{{ var2|default:'x' }}{% else %}{{ var3|default:'y' }}{% endif %}",
-        ),
-        Params(
             original="{{  'yes'   if   var   else   'no'  }}",
             replacement="{% if var %}yes{% else %}no{% endif %}",
         ),
@@ -92,7 +84,7 @@ def test_or(original, replacement):
             original="{{ var2|lower if var1 else var3|upper }}",
             replacement="{% if var1 %}{{ var2|lower }}{% else %}{{ var3|upper }}{% endif %}",
         ),
-    ),
+    ],
 )
 def test_inline_if(original, replacement):
     actual = replace_variables(original)
@@ -101,13 +93,13 @@ def test_inline_if(original, replacement):
 
 @pytest.mark.parametrize(
     "original",
-    (
+    [
         "{{ 'x' if var }}",  # missing else
         "{{ 'x' else 'y' }}",  # missing if
         "{{ if var else 'y' }}",  # invalid pythonic ternary
         "{{ 'if' in str }}",  # contains 'if' in expression but not ternary
         "{{ \"'if' in str\" }}",  # quoted string containing 'if'
-    ),
+    ],
 )
 def test_negative_non_matching(original):
     actual = replace_variables(original)
@@ -143,7 +135,7 @@ def test_or_with_quotes():
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="{{ 'if' if cond else 'else' }}",
             replacement="{% if cond %}if{% else %}else{% endif %}",
@@ -172,7 +164,7 @@ def test_or_with_quotes():
             original="{{ 'ends with or' or default }}",
             replacement="{% if 'ends with or' %}{{ 'ends with or' }}{% else %}{{ default }}{% endif %}",
         ),
-    ),
+    ],
 )
 def test_stress_cases(original, replacement):
     actual = replace_variables(original)

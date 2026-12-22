@@ -1,4 +1,7 @@
-from dj_angles.caseconverter.boundaries import OnDelimeterLowercaseNext, OnUpperPrecededByLowerAppendLower
+from dj_angles.caseconverter.boundaries import (
+    OnDelimeterLowercaseNext,
+    OnUpperPrecededByLowerAppendLower,
+)
 from dj_angles.caseconverter.caseconverter import CaseConverter
 
 

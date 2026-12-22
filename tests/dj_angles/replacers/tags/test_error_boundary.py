@@ -34,8 +34,8 @@ def _get_template_does_not_exist_exception(
 
 class TestErrorBoundary:
     @patch("dj_angles.replacers.tags._validate_template")
-    def test_missing(self, _validate_template, settings):
-        _validate_template.side_effect = _get_template_does_not_exist_exception()
+    def test_missing(self, validate_template, settings):
+        validate_template.side_effect = _get_template_does_not_exist_exception()
 
         settings.ANGLES = {"error_boundaries": {"enabled": True}}
 
@@ -65,8 +65,8 @@ class TestErrorBoundary:
         assert actual == expected
 
     @patch("dj_angles.replacers.tags._validate_template")
-    def test_missing_multiple(self, _validate_template, settings):
-        _validate_template.side_effect = _get_template_does_not_exist_exception(
+    def test_missing_multiple(self, validate_template, settings):
+        validate_template.side_effect = _get_template_does_not_exist_exception(
             name="missing1.html", message="missing1.html"
         )
 
@@ -99,8 +99,8 @@ class TestErrorBoundary:
         assert actual == expected
 
     @patch("dj_angles.replacers.tags._validate_template")
-    def test_missing_multiple_same(self, _validate_template, settings):
-        _validate_template.side_effect = _get_template_does_not_exist_exception(
+    def test_missing_multiple_same(self, validate_template, settings):
+        validate_template.side_effect = _get_template_does_not_exist_exception(
             name="missing.html", message="missing.html"
         )
 
@@ -181,7 +181,7 @@ def test_two_error_boundaries(settings):
     <div><template shadowrootmode="open"><div style='border: 1px red solid; padding: 0 24px 0 24px;' class=''><em>invalid.html</em></div></template></div>
   </dj-error-boundary>
 {% endblock content %}
-"""  # noqa: E501
+"""
 
     template = """
 <dj-block name='content' error-boundary>

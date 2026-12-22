@@ -12,7 +12,7 @@ Params = namedtuple(
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         # Self-closing element
         Params(
             original="<li dj-for='i in items' />",
@@ -43,7 +43,7 @@ Params = namedtuple(
             original="<img dj-for='i in items' />",
             replacement="{% for i in items %}<img></img>{% endfor %}",
         ),
-    ),
+    ],
 )
 def test_replace_loops(original, replacement):
     actual = replace_loops(original)
@@ -68,7 +68,9 @@ def test_unquoted_expression_raises():
 
 
 def test_orphaned_empty_raises():
-    with pytest.raises(AssertionError, match="Invalid use of dj-empty attribute without a preceding dj-for"):
+    with pytest.raises(
+        AssertionError, match="Invalid use of dj-empty attribute without a preceding dj-for"
+    ):
         replace_loops("<li dj-empty>No items</li>")
 
 
@@ -96,7 +98,7 @@ def test_with_value_double():
 
 @pytest.mark.parametrize(
     "forloop_var",
-    (
+    [
         "forloop.counter",
         "forloop.counter0",
         "forloop.revcounter",
@@ -104,7 +106,7 @@ def test_with_value_double():
         "forloop.first",
         "forloop.last",
         "forloop.length",
-    ),
+    ],
 )
 def test_forloop_variables(forloop_var):
     original = f"<li dj-for='i in items'>{{{{ {forloop_var} }}}}</li>"

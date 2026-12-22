@@ -61,7 +61,12 @@ def _find_conditional_elements(html: str, prefix: str) -> list[ConditionalElemen
         else:
             continue
 
-        condition = match.group("double_quote") or match.group("single_quote") or match.group("unquoted") or ""
+        condition = (
+            match.group("double_quote")
+            or match.group("single_quote")
+            or match.group("unquoted")
+            or ""
+        )
 
         if attr_type in ("if", "elif") and match.group("unquoted"):
             attr_name = match.group(1)
@@ -126,7 +131,10 @@ def _find_preceding_sibling(
                 if other is candidate:
                     continue
 
-                if other.tag_start < candidate.tag_start < other.full_end and elem.tag_start >= other.full_end:
+                if (
+                    other.tag_start < candidate.tag_start < other.full_end
+                    and elem.tag_start >= other.full_end
+                ):
                     is_nested_inside_other = True
                     break
 
@@ -163,7 +171,11 @@ def _apply_atomic_edits(elements: list[ConditionalElement], html: str) -> str:
             edits.append(AtomicEdit(position=elem.tag_start, content=start_tag))
 
         new_tag = elem.remove_attribute()
-        edits.append(AtomicEdit(position=elem.tag_start, content=new_tag, is_insert=False, end_position=elem.tag_end))
+        edits.append(
+            AtomicEdit(
+                position=elem.tag_start, content=new_tag, is_insert=False, end_position=elem.tag_end
+            )
+        )
 
         should_add_endif = elem.next_in_chain is None and elem.type in ("if", "elif", "else")
 

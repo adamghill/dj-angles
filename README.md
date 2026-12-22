@@ -212,3 +212,7 @@ To learn how to install and use `dj-angles` see the complete documentation at ht
 <!-- prettier-ignore-end -->
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
+
+## License
+
+[MIT](LICENSE)

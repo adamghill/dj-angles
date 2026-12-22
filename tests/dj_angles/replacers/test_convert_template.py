@@ -19,7 +19,7 @@ def test_typical():
   <dj-another-directory-another-partial>{% include 'another-directory/another-partial.html' %}</dj-another-directory-another-partial>
 
   {% debug %}
-{% endblock content %}"""  # noqa: E501
+{% endblock content %}"""
 
     template = """<dj-extends 'base.html' />
 
@@ -104,7 +104,7 @@ def test_short_include_self_closing():
 
 
 def test_short_include_shadow_no_end_tag_shadow():
-    expected = "<dj-fake-partial><template shadowrootmode='open'>{% include 'fake-partial.html' %}</template></dj-fake-partial>"  # noqa: E501
+    expected = "<dj-fake-partial><template shadowrootmode='open'>{% include 'fake-partial.html' %}</template></dj-fake-partial>"
 
     template = "<dj-fake-partial!></dj-fake-partial>"
     actual = convert_template(template)
@@ -113,7 +113,7 @@ def test_short_include_shadow_no_end_tag_shadow():
 
 
 def test_short_include_shadow():
-    expected = "<dj-fake-partial><template shadowrootmode='open'>{% include 'fake-partial.html' %}</template></dj-fake-partial>"  # noqa: E501
+    expected = "<dj-fake-partial><template shadowrootmode='open'>{% include 'fake-partial.html' %}</template></dj-fake-partial>"
 
     template = "<dj-fake-partial!></dj-fake-partial!>"
     actual = convert_template(template)
@@ -122,7 +122,7 @@ def test_short_include_shadow():
 
 
 def test_short_include_self_closing_shadow_bang():
-    expected = "<dj-fake-partial><template shadowrootmode='open'>{% include 'fake-partial.html' %}</template></dj-fake-partial>"  # noqa: E501
+    expected = "<dj-fake-partial><template shadowrootmode='open'>{% include 'fake-partial.html' %}</template></dj-fake-partial>"
 
     template = "<dj-fake-partial! />"
     actual = convert_template(template)
@@ -349,18 +349,24 @@ def test_short_include_underscore_in_subdirectory():
 
 
 def test_with():
-    expected = '<dj-www-components-include>{% include "www/components/include.html" with request=request only %}\
+    expected = (
+        '<dj-www-components-include>{% include "www/components/include.html" with request=request only %}\
 </dj-www-components-include>'
+    )
 
-    template = '<dj-include src="www/components/include.html" with request=request only></dj-include>'
+    template = (
+        '<dj-include src="www/components/include.html" with request=request only></dj-include>'
+    )
     actual = convert_template(template)
 
     assert actual == expected
 
 
 def test_with_only():
-    expected = '<dj-www-components-include>{% include "www/components/include.html" with request=request %}\
+    expected = (
+        '<dj-www-components-include>{% include "www/components/include.html" with request=request %}\
 </dj-www-components-include>'
+    )
 
     template = '<dj-include src="www/components/include.html" with request=request></dj-include>'
     actual = convert_template(template)
@@ -692,7 +698,7 @@ def test_if_component_self_closing():
 
 
 def test_if_component_self_closing_extra_html():
-    expected = "<span></span>{% if True %}<dj-fake-partial>{% include 'fake-partial.html' %}</dj-fake-partial>{% endif %}<span></span>"  # noqa: E501
+    expected = "<span></span>{% if True %}<dj-fake-partial>{% include 'fake-partial.html' %}</dj-fake-partial>{% endif %}<span></span>"
 
     template = '<span></span><dj-fake-partial dj-if="True" /><span></span>'
     actual = convert_template(template)
@@ -913,7 +919,7 @@ def test_for_with_value():
 
 @pytest.mark.parametrize(
     "forloop_var",
-    (
+    [
         "forloop.counter",
         "forloop.counter0",
         "forloop.revcounter",
@@ -921,7 +927,7 @@ def test_for_with_value():
         "forloop.first",
         "forloop.last",
         "forloop.length",
-    ),
+    ],
 )
 def test_for_with_forloop_value(forloop_var):
     original = f"<li dj-for='i in items' dj-value='{forloop_var}'></li>"

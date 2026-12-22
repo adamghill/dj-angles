@@ -34,7 +34,7 @@ def get_setting(setting_name: str, key_path: str = "", default: Any = None) -> A
     return default
 
 
-def get_template_loaders(cached: bool | None = None) -> list[str] | list[tuple[str, list[str]]]:  # noqa: FBT001
+def get_template_loaders(cached: bool | None = None) -> list[str] | list[tuple[str, list[str]]]:
     """Get the correct template loaders based on the installed libraries.
 
     Args:
@@ -80,7 +80,9 @@ def get_tag_regex():
 
     # `template_tag_args` includes the whitespace around the arguments because matching it separately
     # with `\s*` is very slow for a tag that is never closed
-    tag_regex = rf"</?({initial_tag_regex}{tag_name_regex})(?P<template_tag_args>{TAG_CONTENT_REGEX}*?)/?>"
+    tag_regex = (
+        rf"</?({initial_tag_regex}{tag_name_regex})(?P<template_tag_args>{TAG_CONTENT_REGEX}*?)/?>"
+    )
 
     @lru_cache(maxsize=32)
     def _compile_regex(_tag_regex):

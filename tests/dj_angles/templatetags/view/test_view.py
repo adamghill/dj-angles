@@ -22,12 +22,12 @@ def two_args(request, arg1, arg2):
 
 
 class ClassView(View):
-    def get(self, request):  # noqa: ARG002
+    def get(self, request):
         return HttpResponse("Class View")
 
 
 class ClassViewWithArg(View):
-    def get(self, request, arg1):  # noqa: ARG002
+    def get(self, request, arg1):
         return HttpResponse(f"Class Arg: {arg1}")
 
 
@@ -38,7 +38,9 @@ def context(rf):
 
 
 def test_tag_fbv(context):
-    template = Template("{% load dj_angles %} {% view 'tests.dj_angles.templatetags.view.test_view.simple_view' %}")
+    template = Template(
+        "{% load dj_angles %} {% view 'tests.dj_angles.templatetags.view.test_view.simple_view' %}"
+    )
     rendered = template.render(context)
     assert "Simple View" in rendered
 
@@ -52,7 +54,9 @@ def test_tag_fbv_arg(context):
 
 
 def test_tag_cbv_class(context):
-    template = Template("{% load dj_angles %} {% view 'tests.dj_angles.templatetags.view.test_view.ClassView' %}")
+    template = Template(
+        "{% load dj_angles %} {% view 'tests.dj_angles.templatetags.view.test_view.ClassView' %}"
+    )
     rendered = template.render(context)
     assert "Class View" in rendered
 
@@ -74,7 +78,9 @@ def test_tag_cbv_arg(context):
 
 
 def test_missing_view(context):
-    template = Template("{% load dj_angles %} {% view 'tests.dj_angles.templatetags.view.test_view.Missing' %}")
+    template = Template(
+        "{% load dj_angles %} {% view 'tests.dj_angles.templatetags.view.test_view.Missing' %}"
+    )
     with pytest.raises(ImportError):
         template.render(context)
 

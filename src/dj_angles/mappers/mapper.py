@@ -1,3 +1,4 @@
+import contextlib
 from collections import UserDict
 from collections.abc import Callable
 from typing import Optional
@@ -35,7 +36,8 @@ TAG_NAME_TO_DJANGO_TEMPLATE_TAG_MAP: dict[str | None, Callable | str] = {
     "call": map_call,
     "view": map_view,
     "form": map_form,
-    "error-boundary": lambda tag: tag.html,  # the tag is kept; the inner HTML gets handled in `replace_tags`
+    # The tag is kept; the inner HTML gets handled in `replace_tags`
+    "error-boundary": lambda tag: tag.html,
 }
 """Default mappings for tag names to Django template tags."""
 
@@ -52,15 +54,21 @@ class TagMap(UserDict):
         self.add_module_mapper("django_bird", "bird", "dj_angles.mappers.thirdparty.map_bird")
 
         # Add component if `django-components` is installed
-        self.add_module_mapper("django_components", "component", "dj_angles.mappers.thirdparty.map_component")
+        self.add_module_mapper(
+            "django_components", "component", "dj_angles.mappers.thirdparty.map_component"
+        )
 
         # Add viewcomponent if `django-viewcomponent` is installed
         self.add_module_mapper(
-            "django_viewcomponent", "viewcomponent", "dj_angles.mappers.thirdparty.map_viewcomponent"
+            "django_viewcomponent",
+            "viewcomponent",
+            "dj_angles.mappers.thirdparty.map_viewcomponent",
         )
 
         # Add compress if `django-compressor` is installed
-        self.add_module_mapper("compressor", "compress", "dj_angles.mappers.thirdparty.map_compress")
+        self.add_module_mapper(
+            "compressor", "compress", "dj_angles.mappers.thirdparty.map_compress"
+        )
 
         # Add partialdef if `django-template-partial` is installed or Django >= 6.0
         if is_module_available("template_partials") or django.VERSION >= (6, 0):
@@ -99,10 +107,8 @@ class TagMap(UserDict):
 
         for key, value in self.data.items():
             if isinstance(value, str):
-                try:
+                with contextlib.suppress(ImportError):
                     self.data[key] = import_string(value)
-                except ImportError:
-                    pass
 
     def add_module_mapper(self, module: str, tag_name: str, mapper: str | Callable) -> None:
         """Add module mappers depending on whether the module is installed or not."""
@@ -114,7 +120,7 @@ class TagMap(UserDict):
 def get_tag_map() -> TagMap:
     """Get the complete tag map based on the default, dynamic, and settings mappers."""
 
-    global tag_map  # noqa: PLW0603
+    global tag_map
 
     if tag_map is None:
         tag_map = TagMap()
@@ -125,5 +131,5 @@ def get_tag_map() -> TagMap:
 def clear_tag_map() -> None:
     """Clear the generated tag map so that it will be re-generated. Useful for tests."""
 
-    global tag_map  # noqa: PLW0603
+    global tag_map
     tag_map = None

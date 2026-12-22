@@ -22,7 +22,8 @@ def test_no_args():
         do_call(None, token)
 
     assert (
-        e.exconly() == "django.template.exceptions.TemplateSyntaxError: call template tag requires at least 1 argument"
+        e.exconly()
+        == "django.template.exceptions.TemplateSyntaxError: call template tag requires at least 1 argument"
     )
 
 
@@ -42,7 +43,10 @@ def test_no_context_variable():
     with pytest.raises(TemplateSyntaxError) as e:
         do_call(None, token)
 
-    assert e.exconly() == "django.template.exceptions.TemplateSyntaxError: Missing variable name after 'as'"
+    assert (
+        e.exconly()
+        == "django.template.exceptions.TemplateSyntaxError: Missing variable name after 'as'"
+    )
 
 
 def test_multiple_context_variables():
@@ -51,7 +55,10 @@ def test_multiple_context_variables():
     with pytest.raises(TemplateSyntaxError) as e:
         do_call(None, token)
 
-    assert e.exconly() == "django.template.exceptions.TemplateSyntaxError: Too many arguments after 'as'"
+    assert (
+        e.exconly()
+        == "django.template.exceptions.TemplateSyntaxError: Too many arguments after 'as'"
+    )
 
 
 def test_str_arg():

@@ -1,0 +1,55 @@
+# AGENTS.md
+
+`dj-angles` adds HTML-like tags and attributes to Django templates. A template loader converts
+`<dj-include 'a.html' />` or `<p dj-if="a">` to regular Django template syntax before Django parses
+it. It also has template tags (`call`, `model`, `view`, `template`) that work without the loader.
+
+## Conventions
+
+Follows [django-lib-conventions](https://github.com/adamghill/django-lib-conventions)
+(`../django-lib-conventions/docs/conventions.md`), and not dj-bebop's layer for drop-in libraries.
+What's different here:
+
+- Speed is not a goal. `just bench` is there to compare changes, and nothing checks the result. A
+  regex must still not hang on a tag that is never closed.
+- Tests mirror the package in `tests/dj_angles/` instead of `tests/unit/`.
+- `ajax-form.js` is tested with node's own test runner in `tests/js/`, without dependencies.
+- The libraries that `dj-angles` integrates with are in the `dev` group, because the tests use them.
+
+```bash
+just sync        # .venv and the git hooks
+just check       # lint, type-check and test: run before you commit
+just matrix      # every supported Python and Django
+just docs-build  # the documentation site; a warning is an error
+just serve       # the example project
+```
+
+## How it works
+
+`convert_template` in `replacers/__init__.py` runs these steps in order, each on the result of the
+one before:
+
+1. `replacers/comments.py` swaps comments and verbatim content for placeholders, and puts them back
+   at the end.
+2. `replacers/attributes/` handles `dj-if`, `dj-for` and `dj-value`.
+3. `replacers/variables.py` handles `{{ a or b }}` and `{{ a if b else c }}`.
+4. `replacers/tags.py` finds each tag, and calls the mapper for its name from `mappers/mapper.py`.
+
+Steps collect `AtomicEdit`s with positions in the original string and apply them together.
+
+## Rules
+
+- **Never change parsed arguments while rendering.** Django renders one parsed template for many
+  requests, so a changed argument shows one user's data to another.
+- **Escape what a template tag outputs** in the same way as `{{ variable }}`.
+- **A tag that isn't understood is an error or is left alone.** Never output half of it.
+- An empty string from a mapper removes the tag.
+- To find where an HTML tag ends, use `TAG_CONTENT_REGEX`: a quoted attribute can contain `>`.
+
+## Django internals
+
+Check these for each new release:
+
+- `django.template.base.render_value_in_context`
+- `django.template.loaders.app_directories.Loader`: `get_dirs`, `get_contents` and `engine.dirs`
+- `template_debug` and `tried` on template exceptions, used by error boundaries

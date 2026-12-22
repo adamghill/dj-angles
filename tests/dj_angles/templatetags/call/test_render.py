@@ -83,7 +83,9 @@ def test_list_template_variable():
     token = Token(TokenType.BLOCK, contents="call set_names([name1, name2]) as names")
     node = do_call(None, token)
 
-    context = RenderContext({"name1": "ross", "name2": "rachel", "set_names": lambda obj: obj[0] + obj[1]})
+    context = RenderContext(
+        {"name1": "ross", "name2": "rachel", "set_names": lambda obj: obj[0] + obj[1]}
+    )
     node.render(context)
 
     assert context["names"] == "rossrachel"
@@ -154,7 +156,9 @@ def test_time():
 
 def test_uuid():
     # Testing that the casters got removed
-    token = Token(TokenType.BLOCK, contents="call set_uuid('ed997280-1ec8-4509-be83-f35426e1deff') as uuid")
+    token = Token(
+        TokenType.BLOCK, contents="call set_uuid('ed997280-1ec8-4509-be83-f35426e1deff') as uuid"
+    )
     node = do_call(None, token)
 
     context = RenderContext({"set_uuid": lambda uuid: uuid})
@@ -356,7 +360,9 @@ def test_kwargs_resolve_kwarg():
     token = Token(TokenType.BLOCK, contents="call set_names(**names) as result")
     node = do_call(None, token)
 
-    context = RenderContext({"set_names": set_names, "names": {"first_name": "sue", "last_name": "smith"}})
+    context = RenderContext(
+        {"set_names": set_names, "names": {"first_name": "sue", "last_name": "smith"}}
+    )
     node.render(context)
 
     assert context["result"] == "sue smith"
@@ -367,7 +373,8 @@ def test_kwargs_dictionary():
         return kwargs["first_name"] + " " + kwargs["last_name"]
 
     token = Token(
-        TokenType.BLOCK, contents="call set_names(**{'first_name': 'rachel', 'last_name': 'jones'}) as result"
+        TokenType.BLOCK,
+        contents="call set_names(**{'first_name': 'rachel', 'last_name': 'jones'}) as result",
     )
     node = do_call(None, token)
 
@@ -381,7 +388,10 @@ def test_kwargs_resolve_values():
     def set_names(**kwargs):
         return kwargs["first"] + " " + kwargs["last"]
 
-    token = Token(TokenType.BLOCK, contents="call set_names(**{'first': first_name, 'last': last_name}) as result")
+    token = Token(
+        TokenType.BLOCK,
+        contents="call set_names(**{'first': first_name, 'last': last_name}) as result",
+    )
     node = do_call(None, token)
 
     context = RenderContext({"set_names": set_names, "first_name": "jerry", "last_name": "larks"})
@@ -395,11 +405,14 @@ def test_kwargs_resolve_keys():
         return kwargs["first_name"] + " " + kwargs["last_name"]
 
     token = Token(
-        TokenType.BLOCK, contents="call set_names(**{first_name_key: 'gerald', last_name_key: 'parks'}) as result"
+        TokenType.BLOCK,
+        contents="call set_names(**{first_name_key: 'gerald', last_name_key: 'parks'}) as result",
     )
     node = do_call(None, token)
 
-    context = RenderContext({"set_names": set_names, "first_name_key": "first_name", "last_name_key": "last_name"})
+    context = RenderContext(
+        {"set_names": set_names, "first_name_key": "first_name", "last_name_key": "last_name"}
+    )
     node.render(context)
 
     assert context["result"] == "gerald parks"
@@ -468,7 +481,9 @@ def test_arg_attribute_function(rf, django_user_model):
     request = rf.get("/")
     request.user = User(id=3)
 
-    token = Token(TokenType.BLOCK, contents="call check_user(request.user.get_user_permissions()) as result")
+    token = Token(
+        TokenType.BLOCK, contents="call check_user(request.user.get_user_permissions()) as result"
+    )
     node = do_call(None, token)
 
     context = RenderContext({"check_user": lambda t: t, "request": request})
@@ -528,8 +543,12 @@ def test_dictionary_in_unpacked_args_is_not_changed():
 
 
 def test_dictionary_and_list_args_with_other_args():
-    template = Template("{% load dj_angles %}{% call add({'a': one}, [two], 3, b=[one]) as result %}{{ result }}")
-    context = Context({"add": lambda a, b_list, c, b: a["a"] + b_list[0] + c + b[0], "one": 1, "two": 2})
+    template = Template(
+        "{% load dj_angles %}{% call add({'a': one}, [two], 3, b=[one]) as result %}{{ result }}"
+    )
+    context = Context(
+        {"add": lambda a, b_list, c, b: a["a"] + b_list[0] + c + b[0], "one": 1, "two": 2}
+    )
 
     assert template.render(context) == "7"
 
@@ -539,7 +558,10 @@ def test_output_is_escaped(tag):
     template = Template(f"{{% load dj_angles %}}{{% {tag} %}}")
     get_html = lambda: "<script>"  # noqa: E731
 
-    assert template.render(Context({"get_html": get_html, "data": {"get_html": get_html}})) == "&lt;script&gt;"
+    assert (
+        template.render(Context({"get_html": get_html, "data": {"get_html": get_html}}))
+        == "&lt;script&gt;"
+    )
 
 
 def test_output_marked_safe_is_not_escaped():
@@ -549,7 +571,9 @@ def test_output_marked_safe_is_not_escaped():
 
 
 def test_output_is_not_escaped_when_autoescape_is_off():
-    template = Template("{% load dj_angles %}{% autoescape off %}{% call get_html() %}{% endautoescape %}")
+    template = Template(
+        "{% load dj_angles %}{% autoescape off %}{% call get_html() %}{% endautoescape %}"
+    )
 
     assert template.render(Context({"get_html": lambda: "<b>"})) == "<b>"
 

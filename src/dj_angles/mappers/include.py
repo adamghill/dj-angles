@@ -44,10 +44,7 @@ def get_include_template_file(tag: "Tag") -> str:
     if "." not in template_file:
         template_file = f"{template_file}.html"
 
-    if is_double_quoted:
-        template_file = f'"{template_file}"'
-    else:
-        template_file = f"'{template_file}'"
+    template_file = f'"{template_file}"' if is_double_quoted else f"'{template_file}'"
 
     return template_file
 
@@ -89,7 +86,8 @@ def map_include(tag: "Tag") -> str:
     if wrapper_classes := tag.attributes.pop_value("class") or "":
         if dequotify(wrapper_classes) and not tag.is_wrapped:
             raise InvalidAttributeError(
-                name=tag.tag_name, message="`no-wrap` and `class` attributes cannot be used together"
+                name=tag.tag_name,
+                message="`no-wrap` and `class` attributes cannot be used together",
             )
 
         wrapper_classes = f" class={wrapper_classes}"

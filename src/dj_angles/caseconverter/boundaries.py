@@ -39,10 +39,10 @@ class OnDelimeterUppercaseNext(BoundaryHandler):
         self._delimiters = delimiters
         self._join_char = join_char
 
-    def is_boundary(self, pc, c):  # noqa: ARG002
+    def is_boundary(self, pc, c):
         return c in self._delimiters
 
-    def handle(self, pc, cc, input_buffer, output_buffer):  # noqa: ARG002
+    def handle(self, pc, cc, input_buffer, output_buffer):
         output_buffer.write(self._join_char)
         output_buffer.write(input_buffer.read(1).upper())
 
@@ -52,10 +52,10 @@ class OnDelimeterLowercaseNext(BoundaryHandler):
         self._delimiters = delimiters
         self._join_char = join_char
 
-    def is_boundary(self, pc, c):  # noqa: ARG002
+    def is_boundary(self, pc, c):
         return c in self._delimiters
 
-    def handle(self, pc, cc, input_buffer, output_buffer):  # noqa: ARG002
+    def handle(self, pc, cc, input_buffer, output_buffer):
         output_buffer.write(self._join_char)
         output_buffer.write(input_buffer.read(1).lower())
 
@@ -67,7 +67,7 @@ class OnUpperPrecededByLowerAppendUpper(BoundaryHandler):
     def is_boundary(self, pc, c):
         return pc is not None and pc.isalpha() and pc.islower() and c.isupper()
 
-    def handle(self, pc, cc, input_buffer, output_buffer):  # noqa: ARG002
+    def handle(self, pc, cc, input_buffer, output_buffer):
         output_buffer.write(self._join_char)
         output_buffer.write(cc)
 
@@ -79,7 +79,7 @@ class OnUpperPrecededByLowerAppendLower(BoundaryHandler):
     def is_boundary(self, pc, c):
         return pc is not None and pc.isalpha() and pc.islower() and c.isupper()
 
-    def handle(self, pc, cc, input_buffer, output_buffer):  # noqa: ARG002
+    def handle(self, pc, cc, input_buffer, output_buffer):
         output_buffer.write(self._join_char)
         output_buffer.write(cc.lower())
 
@@ -91,7 +91,7 @@ class OnUpperPrecededByUpperAppendJoin(BoundaryHandler):
     def is_boundary(self, pc, c):
         return pc is not None and pc.isalpha() and pc.isupper() and c.isupper()
 
-    def handle(self, pc, cc, input_buffer, output_buffer):  # noqa: ARG002
+    def handle(self, pc, cc, input_buffer, output_buffer):
         output_buffer.write(self._join_char)
         output_buffer.write(cc)
 
@@ -103,5 +103,5 @@ class OnUpperPrecededByUpperAppendCurrent(BoundaryHandler):
     def is_boundary(self, pc, c):
         return pc is not None and pc.isalpha() and pc.isupper() and c.isupper()
 
-    def handle(self, pc, cc, input_buffer, output_buffer):  # noqa: ARG002
+    def handle(self, pc, cc, input_buffer, output_buffer):
         output_buffer.write(cc)

@@ -97,7 +97,7 @@ class CaseConverter:
 
         return self._raw_input
 
-    def init(self, input_buffer, output_buffer):  # noqa: ARG002
+    def init(self, input_buffer, output_buffer):
         """Initialize the output buffer.
 
         Can be overridden.

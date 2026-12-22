@@ -11,7 +11,9 @@ from dj_angles.tokenizer import yield_tokens
 logger = logging.getLogger(__name__)
 
 
-def get_tag_args(token, tag_name: str, min_args: int = 1) -> tuple[ParsedFunction, list[str], str | None]:
+def get_tag_args(
+    token, tag_name: str, min_args: int = 1
+) -> tuple[ParsedFunction, list[str], str | None]:
     """
     Parses the token to get the arguments for a tag.
 
@@ -208,7 +210,7 @@ class CallNode(Node):
         return render_value_in_context(obj, context)
 
 
-def do_call(parser, token) -> CallNode:  # noqa: ARG001
+def do_call(parser, token) -> CallNode:
     """
     Parses the token to get all the pieces needed to call the function.
 

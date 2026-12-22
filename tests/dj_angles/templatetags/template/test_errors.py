@@ -12,6 +12,7 @@ def test_template_missing_args():
 def test_template_invalid_renderer():
     # Assuming foo.bar triggers > 1 portions
     template_string = "{% load dj_angles %}{% template foo.bar %}{% endtemplate %}"
+    template = Template(template_string)
+
     with pytest.raises(TemplateSyntaxError, match="Invalid template renderer"):
-        t = Template(template_string)
-        t.render(Context({}))
+        template.render(Context({}))

@@ -13,7 +13,7 @@ Params = namedtuple(
 
 @pytest.mark.parametrize(
     Params._fields,
-    (
+    [
         Params(
             original="<div dj-value='request.user'></div>",
             replacement="<div>{{ request.user }}</div>",
@@ -50,7 +50,7 @@ Params = namedtuple(
             original="<div dj-value='x'>  <span>nested</span>  </div>",
             replacement="<div>{{ x }}</div>",
         ),
-    ),
+    ],
 )
 def test_replace_values(original, replacement):
     actual = replace_values(original)

@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
 [project]
 name = "dj-angles"
 authors = [
@@ -6,8 +10,8 @@ authors = [
 version = "0.27.0"
 description = "Add more bracket angles to Django templates </>"
 readme = "README.md"
-license = {file = "LICENSE"}
-requires-python = ">=3.10"
+license = { text = "MIT" }
+requires-python = ">=3.11"
 keywords = [
   "Django",
   "HTML",
@@ -20,39 +24,45 @@ classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Framework :: Django",
-  "Framework :: Django :: 4",
-  "Framework :: Django :: 5",
-  "Framework :: Django :: 6",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
+  "Operating System :: OS Independent",
 ]
 dependencies = [
-  "django >= 0",
+  "django>=5.2",
   "minestrone >= 0.9.0",
 ]
 
 [project.urls]
 Homepage = "https://dj-angles.adamghill.com"
 Documentation = "https://dj-angles.adamghill.com"
-Repository = "https://github.com/adamghill/dj-angles.git"
-Issues = "https://github.com/adamghill/dj-angles/discussions"
-Changelog = "https://dj-angles.adamghill.com/en/latest/changelog.html"
+Source = "https://github.com/adamghill/dj-angles"
+Issues = "https://github.com/adamghill/dj-angles/issues"
+Changelog = "https://github.com/adamghill/dj-angles/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
-    "pytest >= 9",
-    "pytest-django >= 0",
-    "pytest-cov >= 0",
-    "pytest-benchmark >= 4",
-    "ty >= 0",
-    "sphinx-autobuild >= 2021.3.14",
-    "coverage[toml] >= 6",
-    "typing_extensions >= 4; python_version < '3.12'",
-    "pluggy>=1.6.0",  # fixes syntax warning in 3.14
+    "ruff",
+    "ty",
+    "pytest>=9",
+    "pytest-django>=4.9",
+    "pytest-benchmark>=4",
+    "pytest-cov",
+    "nox",
+    "tzdata",
+    # The libraries that dj-angles integrates with
+    "django-bird",
+    "django-components",
+    "django-compressor",
+    "django-template-partials",
+    "django-viewcomponent",
+    "typing_extensions>=4; python_version < '3.12'",  # django-bird needs it, but doesn't declare it
 ]
 docs = [
     "Sphinx >= 4.3.2",
@@ -85,86 +95,15 @@ compressor = [
   "django-compressor >= 0",
 ]
 
-[tool.ruff]
-src = ["src"]
-exclude = []
-target-version = "py310"
-line-length = 120
-lint.select = [
-  "A",
-  "ARG",
-  "B",
-  "C",
-  "DTZ",
-  "E",
-  "EM",
-  "F",
-  "FBT",
-  "I",
-  "ICN",
-  "ISC",
-  "N",
-  "PLC",
-  "PLE",
-  "PLR",
-  "PLW",
-  "Q",
-  "RUF",
-  "S",
-  "T",
-  "TID",
-  "UP",
-  "W",
-  "YTT",
-]
-lint.ignore = [
-  # Allow non-abstract empty methods in abstract base classes
-  "B027",
-  # Allow boolean positional values in function calls, like `dict.get(... True)`
-  "FBT003",
-  # Ignore checks for possible passwords
-  "S105", "S106", "S107",
-  # Ignore complexity
-  "C901", "PLR0911", "PLR0912", "PLR0913", "PLR0915",
-  # Ignore unused variables
-  "F841",
-   # Ignore exception strings
-  "EM101", "EM102",
-]
-lint.unfixable = [
-  # Don't touch unused imports
-  "F401",
-]
+[tool.hatch.build.targets.wheel]
+packages = ["src/dj_angles"]
 
-[tool.ruff.lint.pydocstyle]
-convention = "google"
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "CHANGELOG.md"]
 
-[tool.ruff.lint.isort]
-known-first-party = ["dj_angles"]
-
-[tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "all"
-
-[tool.ruff.lint.per-file-ignores]
-# Tests can use magic values, assertions, and relative imports
-"tests/**/*" = ["PLR2004", "S101", "TID252", "ARG001"]
-# Benchmarks can use assertions and boolean positional args
-"benchmarks/**/*" = ["S101", "FBT001", "FBT002", "TID252"]
-
-[tool.pytest]
-addopts = [
-    "--quiet",
-    "--failed-first",
-    "-p no:warnings",
-    "--no-migrations",
-    "--ignore=benchmarks",
-]
-testpaths = [
-    "tests"
-]
-markers = [
-    "slow: marks tests as slow",
-]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--no-migrations"
 
 [tool.coverage.run]
 branch = true
@@ -176,11 +115,44 @@ skip_covered = true
 skip_empty = true
 sort = "cover"
 
-[tool.ty.environment]
-root = ["src"]
+[tool.ruff]
+src = ["src", "tests"]
+line-length = 100
+
+[tool.ruff.lint]
+# The shared rule set (django-lib-conventions). Keep it the same in every library.
+select = [
+    "E", "F", "W", "I", "UP", "B", "SIM", "C4", "PIE", "FURB", "PERF", "RUF",
+    "A",    # shadowing builtins
+    "BLE",  # `except Exception` needs `# noqa: BLE001 - <why>`
+    "ERA",  # commented-out code
+    "PT",   # pytest
+    "S",    # security: review each hit, `# noqa: Sxxx - <why>` if intended
+    "T20",  # print()
+    "PLE", "PLW", "PLR5501",
+]
+ignore = [
+    "E501",     # the formatter decides line length
+    "PLW0603",  # install state and kill switches are module globals on purpose
+    "RUF005",   # `a + [b]` vs `[*a, b]`: style only
+    "RUF012",   # Django declares class-level lists and dicts (Meta, settings-like classes)
+    "PT006",    # parametrize names as a string: style only
+    "PT018",    # one assert per condition: style only
+    "S101",     # assert
+    "PLW0108",  # `lambda: f(x).g()` -> `f(x).g` would run f(x) early
+    "FURB157",  # Decimal("1") vs Decimal(1): string forms keep Decimal("1") / Decimal("1.0") side by side
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E402", "S", "T20", "BLE001", "PLW", "PERF", "RUF001"]
+"benchmarks/**" = ["S", "T20"]
 
 [tool.ty.src]
-exclude = ["tests", "example", "docs"]
+# Package code only: tests lean on Django's dynamic attributes, which ty can't see.
+include = ["src"]
+
+[tool.ty.environment]
+python = ".venv"
 
 [tool.uv.workspace]
 members = [
@@ -188,6 +160,5 @@ members = [
     ".",
 ]
 
-[build-system]
-requires = ["uv_build>=0.8.12,<0.9.0"]
-build-backend = "uv_build"
+[tool.django-lib-conventions.skip]
+LICENSE = "the copyright starts in 2024, when dj-angles was first released"
