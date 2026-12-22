@@ -22,7 +22,14 @@ def _validate_template(html: str, origin: Origin | None = None) -> None:
 
     # It would be nice to pass in the template context here, but cannot
     # find access to it with this process, so it is empty
-    inner_html_template.render(context=Context())
+    try:
+        inner_html_template.render(context=Context())
+    except (TemplateDoesNotExist, TemplateSyntaxError):
+        raise
+    except Exception:
+        # Not a mistake in the template. It probably needs a variable, which it has when the page is
+        # rendered. If not, the error is raised then.
+        logger.debug("Could not check the content of an error boundary", exc_info=True)
 
 
 def _find_closing_tag(
