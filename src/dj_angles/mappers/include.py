@@ -65,7 +65,10 @@ def map_include(tag: "Tag") -> str:
 
     if tag.is_end:
         start_tag = tag.start_tag or tag
-        end_html = "</template>" if tag.is_shadow or start_tag.is_shadow else ""
+        end_html = "{% enddj_angles_include %}" if start_tag.has_slot_content else ""
+
+        if tag.is_shadow or start_tag.is_shadow:
+            end_html = f"{end_html}</template>"
 
         if tag.is_wrapped and start_tag.is_wrapped:
             end_html = f"{end_html}</{wrapping_tag_name}>"
@@ -82,6 +85,8 @@ def map_include(tag: "Tag") -> str:
 
     replacement = ""
 
+    wrapper_attributes = ""
+
     # Remove the `class` attribute (and store it for later) if it's there
     if wrapper_classes := tag.attributes.pop_value("class") or "":
         if dequotify(wrapper_classes) and not tag.is_wrapped:
@@ -90,16 +95,22 @@ def map_include(tag: "Tag") -> str:
                 message="`no-wrap` and `class` attributes cannot be used together",
             )
 
-        wrapper_classes = f" class={wrapper_classes}"
+        wrapper_attributes = f" class={wrapper_classes}"
 
     # Remove the `no-wrap` attribute if it was added back when the attributes were re-parsed
     if tag.attributes.has("no-wrap"):
         tag.attributes.remove("no-wrap")
 
+    # Keep the `slot` attribute on the wrapping element
+    if slot := tag.attributes.pop_value("slot"):
+        wrapper_attributes = f"{wrapper_attributes} slot={slot}"
+
+    template_tag_name = "dj_angles_include" if tag.has_slot_content else "include"
+
     if tag.attributes:
-        replacement = f"{{% include {template_file} {tag.attributes} %}}"
+        replacement = f"{{% {template_tag_name} {template_file} {tag.attributes} %}}"
     else:
-        replacement = f"{{% include {template_file} %}}"
+        replacement = f"{{% {template_tag_name} {template_file} %}}"
 
     if tag.is_shadow:
         replacement = f"<template shadowrootmode='open'>{replacement}"
@@ -108,7 +119,7 @@ def map_include(tag: "Tag") -> str:
             replacement = f"{replacement}</template>"
 
     if tag.is_wrapped:
-        replacement = f"<{wrapping_tag_name}{wrapper_classes}>{replacement}"
+        replacement = f"<{wrapping_tag_name}{wrapper_attributes}>{replacement}"
 
         if tag.is_self_closing:
             replacement = f"{replacement}</{wrapping_tag_name}>"

@@ -72,4 +72,20 @@
     <span slot="test2">This is the new slot.</span>
   </dj-include>
 
+
+  <!-- context -->
+  <h4>Variables and tags</h4>
+
+  <p>
+    The slot content can use variables, tags, attributes, and other components.
+  </p>
+
+  <pre>{% verbatim %}&lt;dj-include template='www/components/include-slot.html'&gt;
+  &lt;span slot="test1" dj-if="request.path"&gt;The path is {{ request.path }}.&lt;/span&gt;
+&lt;/dj-include&gt;{% endverbatim %}</pre>
+
+  <dj-include template='www/components/include-slot.html'>
+    <span slot="test1" dj-if="request.path">The path is {{ request.path }}.</span>
+  </dj-include>
+
 </dj-block>

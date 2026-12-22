@@ -126,47 +126,92 @@ They all compile to the following Django template syntax.
 ## Slots
 
 ```{note}
-Currently in beta and disabled by default. Can be enabled by [setting `slots_enabled` to `True`](settings.md#slots_enabled).
+Disabled by default. Can be enabled by [setting `slots_enabled` to `True`](settings.md#slots_enabled).
 ```
 
-Slots designate certain sections of an include template as placeholders. Those placeholders can then be "filled-in" with HTML when the component is rendered.
-
-```html
-<!-- index.html -->
-<dj-include template="profile.html">
-    <span slot="username">User One</span>
-</dj-include>
-
-<dj-include template="profile.html"></dj-include>
-```
+Slots designate certain sections of a component as placeholders. Those placeholders can then be "filled-in" with HTML when the component is rendered. They work the same as [slots in web components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_templates_and_slots), but are rendered on the server.
 
 ```html
 <!-- profile.html -->
-<h1>Profile</h1>
+<h1>{{ title }}</h1>
 
-<ul>
-    <li>Username: <slot name="username">n/a</slot></li>
-</ul>
+<p>Username: <slot name="username">n/a</slot></p>
+```
+
+```html
+<!-- index.html -->
+<dj-profile with title="Admin">
+  <span slot="username">{{ request.user.username }}</span>
+</dj-profile>
+
+<dj-profile with title="Guest" />
 ```
 
 Would be rendered as the following.
 
 ```html
 <dj-profile>
-    <h1>Profile</h1>
+  <h1>Admin</h1>
 
-    <ul>
-        <li>Username: <slot name="username"><span slot="username">User One</span></slot></li>
-    </ul>
+  <p>Username: <slot name="username"><span slot="username">alice</span></slot></p>
 </dj-profile>
 
 <dj-profile>
-    <h1>Profile</h1>
+  <h1>Guest</h1>
 
-    <ul>
-        <li>Username: <slot name="username">n/a</slot></li>
-    </ul>
+  <p>Username: <slot name="username">n/a</slot></p>
 </dj-profile>
+```
+
+- What is inside of the `slot` element is the default and gets used when nothing is passed in.
+- The content uses the variables of the template it is written in. Variables set by the component, e.g. `title`, are not available to it.
+- More than one element can have the same `slot` name. They are rendered in order.
+- An element for a slot that the component does not have is ignored.
+- Only elements directly inside of the component's tag are used for its slots.
+- Slot names cannot be template variables.
+
+### Default slot
+
+A `slot` without a name gets everything that is not for a named slot.
+
+```html
+<!-- card.html -->
+<header><slot name="title">Untitled</slot></header>
+<slot></slot>
+```
+
+```html
+<!-- index.html -->
+<dj-card>
+  <b slot="title">Hello</b>
+  <p>This is the content of the card.</p>
+</dj-card>
+```
+
+If the component does not have a default slot, the content is rendered after the component.
+
+### Tags and attributes
+
+Template tags, `dj-angles` tags and `dj-angles` attributes all work in slots, including other components with their own slots.
+
+```html
+<dj-card>
+  <b slot="title" dj-if="user.is_staff">Staff</b>
+  <dj-icon slot="title" with name="star" />
+
+  <dj-profile>
+    <span slot="username">{{ user.username }}</span>
+  </dj-profile>
+</dj-card>
+```
+
+A component can pass its own slot on to another component.
+
+```html
+<!-- fancy-card.html -->
+<dj-card>
+  <b slot="title"><slot name="title">Fancy</slot></b>
+</dj-card>
 ```
 
 ## Integrations
