@@ -23,11 +23,12 @@ def replace_variables(html: str) -> str:
     # Find all {{ ... }} blocks
     # We use a pattern that matches content inside braces, respecting quotes to allow '}' inside strings
     # This matches:
-    # 1. Any character that is NOT a quote or brace
+    # 1. Any character that is NOT a quote or brace (one at a time: repeating it here as well
+    #    makes a variable that is never closed take exponentially long)
     # 2. OR a single-quoted string
     # 3. OR a double-quoted string
     # All repeated until we see '}}'
-    variable_pattern = r"""\{\{((?:[^'\"{}]+|'[^']*'|"[^"]*")*?)\}\}"""
+    variable_pattern = r"""\{\{((?:[^'\"{}]|'[^']*'|"[^"]*")*?)\}\}"""
 
     for match in re.finditer(variable_pattern, html):
         content = match.group(1).strip()
