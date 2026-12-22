@@ -28,6 +28,7 @@
 - Fix templates being converted inside of `{% verbatim %}` and `<dj-verbatim>`.
 - Fix `ajax-form` for `GET` forms, file uploads, and forms submitted without a button.
 - Fix the list of template directories growing each time a template is loaded without the cached loader.
+- Fix a template with a missing `}}` taking forever to load.
 - Fix `initial_tag_regex` set to `None`.
 - Fix `get_template_loaders` for `django-bird` 0.14 and later, which removed its template loader.
 - Add a message to `InvalidEndTagError`, and raise it for an end tag without a start tag.
