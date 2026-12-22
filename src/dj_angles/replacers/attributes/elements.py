@@ -2,14 +2,13 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from dj_angles.htmls import TAG_CONTENT_REGEX, VOID_ELEMENTS
+from dj_angles.htmls import OPEN_TAG_REGEX, TAG_CONTENT_REGEX, VOID_ELEMENTS
 from dj_angles.replacers.objects import AtomicEdit
 
 _TAG_END_PATTERN = re.compile(rf"{TAG_CONTENT_REGEX}*>")
 """From inside a tag to just after the `>` that ends it."""
 
-_OPEN_TAG_PATTERN = re.compile(r"""<(?:[^>"']|"[^"]*"|'[^']*')*""")
-"""A tag which has not ended and where every quoted attribute value is complete."""
+_OPEN_TAG_PATTERN = re.compile(OPEN_TAG_REGEX)
 
 
 def _find_tag_start(html: str, position: int) -> int:
