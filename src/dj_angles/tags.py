@@ -6,7 +6,7 @@ from django.conf import settings
 from dj_angles.attributes import Attributes
 from dj_angles.caseconverter import kebabify
 from dj_angles.exceptions import MissingAttributeError
-from dj_angles.htmls import VOID_ELEMENTS
+from dj_angles.htmls import VOID_ELEMENTS, escape_template_text
 from dj_angles.mappers.angles import default_mapper
 from dj_angles.mappers.include import map_include
 from dj_angles.mappers.mapper import TagMap, get_tag_map
@@ -137,11 +137,17 @@ class Tag:
             self.attributes.remove(SHADOW_ATTRIBUTE_KEY)
 
     def get_error_html(self, exception: Exception) -> str:
-        """Get HTML for the tag when there is an error."""
+        """Get template HTML for the tag when there is an error.
+
+        The result becomes part of the template's source, so anything that isn't written by the
+        template's author must be escaped, including `{{` and `{%`. Otherwise it gets executed.
+        """
 
         if self.error_fallback:
             if fallback_template := get_template(self.error_fallback, raise_exception=False):
-                return fallback_template.render({})
+                # Rendered with the rest of the page. Rendering it here would put its output, which can
+                # have any data in it, in the template's source.
+                return f'{{% include "{fallback_template.template.name}" only %}}'
 
             return self.error_fallback
 
@@ -149,7 +155,7 @@ class Tag:
 
         if hasattr(exception, "template_debug"):
             template_debug = cast(dict, exception.template_debug)
-            source = template_debug["name"]
+            source = str(template_debug["name"])
 
             if hasattr(settings, "BASE_DIR"):
                 original_source = source
@@ -160,29 +166,30 @@ class Tag:
 
             during = template_debug["during"]
             during = during.replace("{", "&#123;").replace("}", "&#125;")
+            message = escape_template_text(template_debug["message"])
             during = f"<pre><code>{{% verbatim %}}{during}{{% endverbatim %}}</code></pre>"
 
             if source == "<unknown source>":
                 html = f"""<h2>
-  {template_debug["message"]}
+  {message}
 </h2>
 <p>
   {during}
 </p>"""
             else:
-                error = template_debug["message"]
+                error = message
 
-                if hasattr(exception, "tried"):
+                if (tried := getattr(exception, "tried", None)) is not None:
                     error = f"Could not find the template: '{error}'"
 
-                    if exception.tried:
-                        error = f"{error}: {', '.join(cast(list[str], exception.tried))}"
+                    if tried:
+                        error = f"{error}: {escape_template_text(', '.join(str(t) for t in tried))}"
 
                 if not error.endswith("."):
                     error = f"{error}."
 
                 html = f"""<h2>
-  {source}
+  {escape_template_text(source)}
 </h2>
 <p>
   <em>{error}</em>
@@ -192,7 +199,7 @@ class Tag:
 </p>
 """
         else:
-            html = f"<em>{exception}</em>"
+            html = f"<em>{escape_template_text(exception)}</em>"
 
         error_style = get_setting(
             key_path="error_boundaries",

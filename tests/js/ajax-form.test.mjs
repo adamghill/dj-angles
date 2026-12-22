@@ -12,12 +12,14 @@ const source = readFileSync(
 let AjaxForm
 let requests
 let response
+let contentType
 let warnings
 
 beforeEach(() => {
   requests = []
   warnings = []
   response = "<p>new</p>"
+  contentType = "text/html; charset=utf-8"
 
   vm.runInNewContext(source, {
     URL,
@@ -38,7 +40,11 @@ beforeEach(() => {
     },
     fetch: async (url, options) => {
       requests.push({ url, ...options })
-      return { ok: true, text: async () => response }
+      return {
+        ok: true,
+        headers: { get: (name) => (name === "Content-Type" ? contentType : null) },
+        text: async () => response,
+      }
     },
     HTMLElement: class {
       attributes = {}
@@ -71,7 +77,7 @@ function createForm(options = {}) {
   }
 }
 
-async function submit(form, { swap = "outerHTML", submitter = null } = {}) {
+async function submit(form, { swap = "outerHTML", submitter = null, isError = false } = {}) {
   const element = new AjaxForm()
   element.swap = swap
   element.querySelector = () => form
@@ -79,7 +85,8 @@ async function submit(form, { swap = "outerHTML", submitter = null } = {}) {
   element.onsubmit({ preventDefault() {}, submitter })
   await new Promise((resolve) => setImmediate(resolve))
 
-  assert.deepEqual(warnings, [])
+  assert.equal(warnings.length, isError ? 1 : 0, warnings[0])
+  warnings = []
   assert.equal(element.isDisabled(), false)
   return element
 }
@@ -130,4 +137,15 @@ test("innerHTML replaces the content and listens to the new form", async () => {
   assert.equal(element.innerHTML, "<p>new</p>")
   assert.equal(element.outerHTML, undefined)
   assert.deepEqual(form.listeners, ["submit", "submit"])
+})
+
+test("a response that isn't HTML is not put on the page", async () => {
+  for (contentType of ["application/json", "text/plain", "text/html-not", null]) {
+    for (const swap of ["outerHTML", "innerHTML"]) {
+      const element = await submit(createForm(), { swap, isError: true })
+
+      assert.equal(element.outerHTML, undefined)
+      assert.equal(element.innerHTML, undefined)
+    }
+  }
 })

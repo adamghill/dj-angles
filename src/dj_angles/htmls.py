@@ -1,3 +1,5 @@
+import html
+
 # These find where a tag starts and ends in a whole template. Use `yield_tokens` to split what is inside
 # of a tag, e.g. its attributes, once it has been found.
 #
@@ -32,3 +34,14 @@ VOID_ELEMENTS = {
     "track",
     "wbr",
 }
+
+
+def escape_template_text(value: object) -> str:
+    """Escape text that is put between HTML tags in the source of a template.
+
+    Braces are escaped as well, because Django would execute a `{{ variable }}` or `{% tag %}`.
+    """
+
+    text = html.escape(str(value), quote=False)
+
+    return text.replace("{", "&#123;").replace("}", "&#125;")
