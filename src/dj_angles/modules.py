@@ -4,4 +4,8 @@ from importlib.util import find_spec
 def is_module_available(module_name):
     """Helper method to check if a module is available."""
 
-    return find_spec(module_name) is not None
+    try:
+        return find_spec(module_name) is not None
+    except ModuleNotFoundError:
+        # The parent of a dotted module name is missing
+        return False

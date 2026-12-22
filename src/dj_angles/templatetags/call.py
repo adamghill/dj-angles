@@ -2,6 +2,7 @@ import inspect
 import logging
 
 from django.template import Context, Node, TemplateSyntaxError, Variable
+from django.template.base import render_value_in_context
 
 from dj_angles.evaluator import ParsedFunction, TemplateVariable, eval_value
 from dj_angles.templatetags.template import NodeListRenderer
@@ -60,6 +61,9 @@ def resolve(context, arg):
     Resolves a template variable based on the context if it's a `TemplateVariable`. Otherwise,
     evaluate the arg.
 
+    Dictionaries and lists are copied, never changed, because the parsed arguments are used again
+    for the next render.
+
     Args:
         param context: The template context.
         param arg: The variable to resolve.
@@ -81,6 +85,12 @@ def resolve(context, arg):
 
         return resolved
 
+    if isinstance(arg, dict):
+        return {resolve(context, key): resolve(context, value) for key, value in arg.items()}
+
+    if isinstance(arg, list):
+        return [resolve(context, value) for value in arg]
+
     return eval_value(arg)
 
 
@@ -99,21 +109,7 @@ class CallNode(Node):
             # A "string" for args means it's a splat
             args = [resolve(context, args)]
         else:
-            resolved_args = []
-
-            for arg in args:
-                if isinstance(arg, dict):
-                    resolved_args.append(arg)
-
-                    for k, v in list(arg.items()):
-                        arg[resolve(context, k)] = resolve(context, v)
-                elif isinstance(arg, list):
-                    resolved_args.append([resolve(context, a) for a in arg])
-
-            if resolved_args:
-                args = resolved_args
-            else:
-                args = [resolve(context, arg) for arg in args]
+            args = [resolve(context, arg) for arg in args]
 
         return args
 
@@ -208,8 +204,8 @@ class CallNode(Node):
             context.push({self.context_variable_name: obj})
             return ""
 
-        # Must render a string
-        return str(obj)
+        # Escape and localize the result in the same way as `{{ variable }}`
+        return render_value_in_context(obj, context)
 
 
 def do_call(parser, token) -> CallNode:  # noqa: ARG001

@@ -56,17 +56,25 @@ class AjaxForm extends HTMLElement {
     setTimeout(async () => {
       try {
         // Call the API via fetch
-        const { action, method } = this.form
+        const { action, method, enctype } = this.form
         const formData = this.serialize(event)
+        const options = { method, headers: { 'X-Requested-With': 'XMLHttpRequest' } }
+        let url = action
 
-        const response = await fetch(action, {
-          method,
-          body: formData,
-          headers: {
-            'Content-type': 'application/x-www-form-urlencoded',
-            'X-Requested-With': 'XMLHttpRequest'
-          }
-        })
+        if (method === 'get') {
+          // GET requests cannot have a body, so replace the query string like a regular form does
+          url = new URL(action)
+          url.search = formData
+          url = url.toString()
+        } else if (enctype === 'multipart/form-data') {
+          // The browser sets the content type because it includes the boundary between fields
+          options.body = this.getFormData(event)
+        } else {
+          options.body = formData
+          options.headers['Content-type'] = 'application/x-www-form-urlencoded'
+        }
+
+        const response = await fetch(url, options)
 
         // If there's an error, raise it
         if (!response.ok) {
@@ -74,8 +82,17 @@ class AjaxForm extends HTMLElement {
         }
 
         // Get the replacement HTML from the response
-        if (["outerHTML", "innerHTML"].includes(this.swap)) {
-          this.outerHTML = await response.text()
+        const html = await response.text()
+
+        if (this.swap === "innerHTML") {
+          this.innerHTML = html
+
+          // This element is still on the page, so listen to the new form if there is one
+          if (this.querySelector('form')) {
+            this.connectedCallback()
+          }
+        } else {
+          this.outerHTML = html
         }
 
         // Emit custom event
@@ -111,20 +128,33 @@ class AjaxForm extends HTMLElement {
   }
 
   /**
+   * Get the form data, including the button that was clicked.
+   * @param {Event} event The event that triggered the submission.
+   * @return {FormData} The form data
+   */
+  getFormData(event) {
+    const data = new FormData(this.form)
+
+    // There is no submitter if the form was submitted without a button
+    if (event.submitter?.name) {
+      data.append(event.submitter.name, event.submitter.value)
+    }
+
+    return data
+  }
+
+  /**
    * Serialize all form data into an encoded query string.
    * @param {Event} event The event that triggered the submission.
    * @return {String} The serialized form data
    */
   serialize(event) {
-    let data = new FormData(this.form)
+    let data = this.getFormData(event)
     let params = new URLSearchParams()
 
     for (let [key, val] of data) {
       params.append(key, val)
     }
-
-    // Add the submitter's name and value, i.e. the button that was clicked
-    params.append(event.submitter.name, event.submitter.value)
 
     return params.toString()
   }

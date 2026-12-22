@@ -35,7 +35,7 @@ TAG_NAME_TO_DJANGO_TEMPLATE_TAG_MAP: dict[str | None, Callable | str] = {
     "call": map_call,
     "view": map_view,
     "form": map_form,
-    "error-boundary": lambda tag: "",  # noqa: ARG005  # the inner_html gets handled in `regex_replacer`
+    "error-boundary": lambda tag: tag.html,  # the tag is kept; the inner HTML gets handled in `replace_tags`
 }
 """Default mappings for tag names to Django template tags."""
 

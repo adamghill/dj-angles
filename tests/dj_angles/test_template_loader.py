@@ -33,3 +33,14 @@ def test_get_contents_converts_when_angles_present(tmp_path):
     actual = loader.get_contents(origin)
 
     assert expected == actual
+
+
+def test_get_dirs_does_not_change_the_engine_dirs(tmp_path):
+    engine = Engine(dirs=[str(tmp_path)])
+    loader = Loader(engine=engine)
+
+    first = loader.get_dirs()
+    second = loader.get_dirs()
+
+    assert first == second
+    assert engine.dirs == [str(tmp_path)]

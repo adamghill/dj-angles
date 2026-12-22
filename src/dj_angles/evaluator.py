@@ -1,7 +1,6 @@
 import ast
 import logging
 from dataclasses import dataclass, field
-from functools import lru_cache
 
 from dj_angles.tokenizer import yield_tokens
 
@@ -129,7 +128,6 @@ def eval_value(value):
     return value
 
 
-@lru_cache(maxsize=128, typed=True)
 def eval_function(function_string: str) -> EvaluatedFunction:
     """
     Parses the method name from a string into a set of parameters to pass to a method.

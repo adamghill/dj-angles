@@ -4,6 +4,7 @@ from typing import Any
 
 from django.conf import settings
 
+from dj_angles.htmls import TAG_CONTENT_REGEX
 from dj_angles.modules import is_module_available
 
 
@@ -50,7 +51,8 @@ def get_template_loaders(cached: bool | None = None) -> list[str] | list[tuple[s
         "django.template.loaders.app_directories.Loader",
     ]
 
-    if is_module_available("django_bird"):
+    if is_module_available("django_bird.loader"):
+        # Removed in django-bird 0.14
         loaders.insert(1, "django_bird.loader.BirdLoader")
 
     if is_module_available("django_components"):
@@ -73,7 +75,12 @@ def get_tag_regex():
     if initial_tag_regex is None:
         initial_tag_regex = ""
 
-    tag_regex = rf"</?({initial_tag_regex}(?P<tag_name>[^\s>]+))\s*(?P<template_tag_args>.*?)\s*/?>"
+    # A `/` is part of the tag name unless it is the end of a self-closing tag
+    tag_name_regex = r"(?P<tag_name>(?:[^\s>/]|/(?!>))+)"
+
+    # `template_tag_args` includes the whitespace around the arguments because matching it separately
+    # with `\s*` is very slow for a tag that is never closed
+    tag_regex = rf"</?({initial_tag_regex}{tag_name_regex})(?P<template_tag_args>{TAG_CONTENT_REGEX}*?)/?>"
 
     @lru_cache(maxsize=32)
     def _compile_regex(_tag_regex):

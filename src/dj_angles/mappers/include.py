@@ -67,10 +67,13 @@ def map_include(tag: "Tag") -> str:
     wrapping_tag_name = tag.get_wrapping_tag_name(name=template_file)
 
     if tag.is_end:
-        if tag.is_wrapped:
-            return f"</{wrapping_tag_name}>"
+        start_tag = tag.start_tag or tag
+        end_html = "</template>" if tag.is_shadow or start_tag.is_shadow else ""
 
-        return ""
+        if tag.is_wrapped and start_tag.is_wrapped:
+            end_html = f"{end_html}</{wrapping_tag_name}>"
+
+        return end_html
 
     if ":" in template_file:
         colon_idx = template_file.index(":")
@@ -91,8 +94,8 @@ def map_include(tag: "Tag") -> str:
 
         wrapper_classes = f" class={wrapper_classes}"
 
-    # Remove the `no-wrap` attribute if it's there
-    if not tag.is_wrapped:
+    # Remove the `no-wrap` attribute if it was added back when the attributes were re-parsed
+    if tag.attributes.has("no-wrap"):
         tag.attributes.remove("no-wrap")
 
     if tag.attributes:

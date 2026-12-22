@@ -2,7 +2,7 @@ import re
 
 
 def mask_comments(html: str, initial_tag_regex: str = r"(dj-)") -> tuple[str, list[str]]:
-    """Mask Django and custom comments in the HTML string.
+    """Mask Django and custom comments, and verbatim content, in the HTML string.
 
     Args:
         html: The HTML string to process.
@@ -19,12 +19,16 @@ def mask_comments(html: str, initial_tag_regex: str = r"(dj-)") -> tuple[str, li
     # 3. Custom comment start: <prefix-comment>
     # 4. Custom comment end: </prefix-comment>
     # 5. Django single line comment: {# ... #}
+    # 6. Django verbatim block: {% verbatim name %}...{% endverbatim name %}
+    # 7. Custom verbatim: <prefix-verbatim>...</prefix-verbatim>
     comment_pattern = re.compile(
         r"(?P<django_block_start>\{%\s*comment\s*%\})"
         r"|(?P<django_block_end>\{%\s*endcomment\s*%\})"
         r"|(?P<dj_comment_start><" + initial_tag_regex + r"comment(?:>|\s[^>]*>))"
         r"|(?P<dj_comment_end></" + initial_tag_regex + r"comment>)"
-        r"|(?P<django_single>\{#.*?#\})",
+        r"|(?P<django_single>\{#.*?#\})"
+        r"|(?P<django_verbatim>\{%\s*(?P<verbatim>verbatim(?:\s[^%]*?)?)\s*%\}.*?\{%\s*end(?P=verbatim)\s*%\})"
+        r"|<" + initial_tag_regex + r"verbatim\s*>(?P<dj_verbatim>.+?)</" + initial_tag_regex + r"verbatim\s*>",
         flags=re.IGNORECASE | re.DOTALL,
     )
 
@@ -73,6 +77,13 @@ def mask_comments(html: str, initial_tag_regex: str = r"(dj-)") -> tuple[str, li
             masked_html_parts.append(f"__DJ_ANGLES_COMMENT_{len(comments) - 1}__")
             last_pos = match.end()
 
+        elif group := next((g for g in ("django_verbatim", "dj_verbatim") if match.group(g)), None):
+            # For `<dj-verbatim>` only the content is masked because the tag itself needs to be replaced
+            masked_html_parts.append(html[last_pos : match.start(group)])
+            comments.append(match.group(group))
+            masked_html_parts.append(f"__DJ_ANGLES_COMMENT_{len(comments) - 1}__")
+            last_pos = match.end(group)
+
         elif match.group("django_block_start"):
             # Start of Django block
             masked_html_parts.append(html[last_pos : match.start()])
@@ -99,3 +110,33 @@ def mask_comments(html: str, initial_tag_regex: str = r"(dj-)") -> tuple[str, li
     masked_html_parts.append(html[last_pos:])
 
     return "".join(masked_html_parts), comments
+
+
+def unmask_comments(html: str, comments: list[str], initial_tag_regex: str = r"(dj-)") -> str:
+    """Put back what `mask_comments` masked.
+
+    Custom comments, e.g. `<dj-comment>`, become `{% comment %}` so that they are never sent to the browser.
+
+    Args:
+        html: The masked HTML string.
+        comments: The original comments.
+        initial_tag_regex: The regex for the tag prefix.
+
+    Returns:
+        The HTML string with the comments.
+    """
+
+    dj_comment_pattern = re.compile(
+        r"<" + initial_tag_regex + r"comment(?:\s[^>]*)?>(?P<content>.*)</" + initial_tag_regex + r"comment>",
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    for i, comment in enumerate(comments):
+        if match := dj_comment_pattern.fullmatch(comment):
+            # Django comments cannot be nested, so the first `{% endcomment %}` would end this comment
+            content = re.sub(r"\{%\s*(?:end)?comment\b.*?%\}", "", match.group("content"))
+            comment = f"{{% comment %}}{content}{{% endcomment %}}"  # noqa: PLW2901
+
+        html = html.replace(f"__DJ_ANGLES_COMMENT_{i}__", comment)
+
+    return html

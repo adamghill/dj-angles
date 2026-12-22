@@ -52,7 +52,10 @@ There is also a shortcut [`form` tag element](../tag-elements.md#form) when usin
 
 ### `swap`
 
-Defines how the form should be replaced after submission. Valid values are `outerHTML` and `innerHTML`. Defaults to `outerHTML`.
+Defines how the form should be replaced after submission. Defaults to `outerHTML`.
+
+- `outerHTML` replaces the `ajax-form` element with the response
+- `innerHTML` keeps the `ajax-form` element and replaces what is inside of it with the response
 
 ```html
 <ajax-form swap='outerHTML'>
@@ -64,6 +67,10 @@ Defines how the form should be replaced after submission. Valid values are `oute
   </form>
 </ajax-form>
 ```
+
+### File uploads
+
+Add `enctype='multipart/form-data'` to the `form`, the same as a regular form with a file input.
 
 ### `delay`
 

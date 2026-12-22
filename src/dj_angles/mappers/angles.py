@@ -25,12 +25,7 @@ def default_mapper(tag: "Tag") -> str:
     # Assume the tag name should be the first attribute (as expected for includes)
     tag.attributes.prepend(tag.tag_name)
 
-    django_template_tag = map_include(tag)
-
-    if (tag.is_end and tag.is_shadow) or (tag.start_tag and tag.start_tag.is_shadow):
-        django_template_tag = f"</template>{django_template_tag}"
-
-    return django_template_tag
+    return map_include(tag)
 
 
 def map_angles_include(tag: "Tag") -> str:
@@ -44,8 +39,14 @@ def map_angles_include(tag: "Tag") -> str:
     wrapping_tag_name = tag.get_wrapping_tag_name(name=template_file)
     template = get_template(template_file)
 
+    # The end of these happens later in `map_include` for the end tag
+    start_html = f"<{wrapping_tag_name}>" if tag.is_wrapped else ""
+
+    if tag.is_shadow:
+        start_html = f"{start_html}<template shadowrootmode='open'>"
+
     if template is None:
-        return f"<{wrapping_tag_name}>"
+        return start_html
 
     rendered_template = str(template.render({}))
     html = HTML(rendered_template)
@@ -58,12 +59,7 @@ def map_angles_include(tag: "Tag") -> str:
                 element.remove_children()
                 element.insert(slot_element)
 
-    rendered_template = str(html)
-
-    # Prepend the wrapping tag name on to the template; the end tag happens later
-    rendered_template = f"<{wrapping_tag_name}>{rendered_template}"
-
-    return rendered_template
+    return f"{start_html}{html}"
 
 
 def map_call(tag: "Tag", template_tag_name: str = "call") -> str:

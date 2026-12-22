@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking:** Escape the output of `{% call %}` and `{% model %}` in the same way as `{{ variable }}`. Return HTML from a function with `format_html` or `mark_safe`.
+- **Breaking:** Replace what is inside of `ajax-form` for `swap='innerHTML'`. It used to replace the whole element.
+- Fix dictionary arguments of `{% call %}`, `{% model %}` and `{% view %}` keeping the values from the first render, which could show one user's data to another user.
+- Fix `<dj-comment>` sending its content to the browser.
+- Fix `{% call %}` ignoring arguments after a dictionary or list, and variables inside of a dictionary or list keyword argument.
+- Fix `{% view %}` getting extra arguments each time a template is compiled.
+- Fix `no-wrap` when the template name is not in a `template` attribute, or when there is an end tag.
+- Fix `shadow` when `<dj-include>` has an end tag.
+- Fix `>` and `<` inside of a quoted attribute.
+- Fix self-closing tags without a space, e.g. `<dj-csrf/>`.
+- Fix error boundaries, or blocks inside of a block with `error-boundary`, that are nested.
+- Fix end tags being left in the output, e.g. `</dj-call>`.
+- Fix templates being converted inside of `{% verbatim %}` and `<dj-verbatim>`.
+- Fix `ajax-form` for `GET` forms, file uploads, and forms submitted without a button.
+- Fix the list of template directories growing each time a template is loaded without the cached loader.
+- Fix `initial_tag_regex` set to `None`.
+- Fix `get_template_loaders` for `django-bird` 0.14 and later, which removed its template loader.
+- Add a message to `InvalidEndTagError`, and raise it for an end tag without a start tag.
+
 ## 0.27.0
 
 - Add `django-compressor` integration.

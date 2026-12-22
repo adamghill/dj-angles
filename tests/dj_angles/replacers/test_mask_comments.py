@@ -93,3 +93,29 @@ def test_mask_mixed_orphaned_tags():
     masked_html, comments = mask_comments(html)
     assert masked_html == "__DJ_ANGLES_COMMENT_0__ __DJ_ANGLES_COMMENT_1__"
     assert comments == ["</dj-comment>", "{% endcomment %}"]
+
+
+def test_mask_verbatim():
+    html = "a {% verbatim %}{{ b or c }}{# d #}{% endverbatim %} e"
+    masked_html, comments = mask_comments(html)
+    assert masked_html == "a __DJ_ANGLES_COMMENT_0__ e"
+    assert comments == ["{% verbatim %}{{ b or c }}{# d #}{% endverbatim %}"]
+
+
+def test_mask_named_verbatim_ends_at_its_own_end_tag():
+    html = "{% verbatim x %}{% verbatim %}{% endverbatim %}{% endverbatim x %} a"
+    masked_html, comments = mask_comments(html)
+    assert masked_html == "__DJ_ANGLES_COMMENT_0__ a"
+    assert len(comments) == 1
+
+
+def test_mask_dj_verbatim_content_only():
+    html = "<dj-verbatim>{{ a or b }}</dj-verbatim>"
+    masked_html, comments = mask_comments(html)
+    assert masked_html == "<dj-verbatim>__DJ_ANGLES_COMMENT_0__</dj-verbatim>"
+    assert comments == ["{{ a or b }}"]
+
+
+def test_mask_unclosed_verbatim():
+    html = "{% verbatim %} a"
+    assert mask_comments(html) == (html, [])
