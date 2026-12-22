@@ -14,6 +14,8 @@ What's different here:
   regex must still not hang on a tag that is never closed.
 - Tests mirror the package in `tests/dj_angles/` instead of `tests/unit/`.
 - `ajax-form.js` is tested with node's own test runner in `tests/js/`, without dependencies.
+- `test_properties.py` checks rules for every template with Hypothesis. When it finds a bug, add the
+  template it prints as a regular test too.
 - The libraries that `dj-angles` integrates with are in the `dev` group, because the tests use them.
 
 ```bash
