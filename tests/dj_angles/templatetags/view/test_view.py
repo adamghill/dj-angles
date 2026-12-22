@@ -17,6 +17,10 @@ def view_with_kwargs(request, arg1=None):
     return HttpResponse(f"Kwarg: {arg1}")
 
 
+def two_args(request, arg1, arg2):
+    return HttpResponse(f"{arg1} {arg2}")
+
+
 class ClassView(View):
     def get(self, request):  # noqa: ARG002
         return HttpResponse("Class View")
@@ -114,3 +118,11 @@ def test_tag_fbv_kwargs_template_variable(context):
     )
     rendered = template.render(context)
     assert "Kwarg: FromContext" in rendered
+
+
+def test_tag_args_do_not_grow_each_time_it_is_compiled(context):
+    path = "tests.dj_angles.templatetags.view.test_view.two_args(1)"
+    source = f"{{% load dj_angles %}}{{% view {path} 2 %}}"
+
+    for _ in range(3):
+        assert Template(source).render(context) == "1 2"

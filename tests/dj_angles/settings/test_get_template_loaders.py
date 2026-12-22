@@ -1,5 +1,8 @@
 from unittest.mock import patch
 
+from django.utils.module_loading import import_string
+
+from dj_angles.modules import is_module_available
 from dj_angles.settings import get_template_loaders
 
 
@@ -35,7 +38,7 @@ def test_get_template_loaders_default_debug_false(settings):
 @patch("dj_angles.settings.is_module_available")
 def test_get_template_loaders_with_bird(mock_is_module_available):
     def side_effect(name):
-        return name == "django_bird"
+        return name == "django_bird.loader"
 
     mock_is_module_available.side_effect = side_effect
 
@@ -70,3 +73,20 @@ def test_get_template_loaders_with_viewcomponent(mock_is_module_available):
     # Ensure it's at the beginning, or at least before others if logic dictates
     # Based on implementation it is inserted at 0
     assert loaders[0] == "django_viewcomponent.loaders.ComponentLoader"
+
+
+def test_get_template_loaders_can_be_imported():
+    # The installed versions of the libraries decide which loaders exist
+    for loader in get_template_loaders(cached=False):
+        assert import_string(loader)
+
+
+def test_get_template_loaders_with_bird_without_a_loader():
+    with patch("dj_angles.settings.is_module_available", side_effect=lambda name: name == "django_bird"):
+        loaders = get_template_loaders(cached=False)
+
+    assert "django_bird.loader.BirdLoader" not in loaders
+
+
+def test_is_module_available_with_a_missing_parent():
+    assert is_module_available("missing_package.loader") is False

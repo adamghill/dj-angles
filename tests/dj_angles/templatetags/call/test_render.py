@@ -1,7 +1,9 @@
 import pytest
 from django.contrib.auth.models import User
+from django.template import Context, Template
 from django.template.base import Token, TokenType, VariableDoesNotExist
 from django.template.context import RenderContext
+from django.utils.safestring import mark_safe
 from example.book.models import Book
 
 from dj_angles.templatetags.call import do_call
@@ -196,7 +198,7 @@ def test_object_function():
     token = Token(TokenType.BLOCK, contents="call obj.set_name('Sally')")
     node = do_call(None, token)
 
-    context = RenderContext({"obj": TestObject()})
+    context = Context({"obj": TestObject()})
     node.render(context)
 
     assert context["obj"].name == "Sally"
@@ -210,7 +212,7 @@ def test_object_function_kwarg():
     token = Token(TokenType.BLOCK, contents="call obj.set(name='Joe')")
     node = do_call(None, token)
 
-    context = RenderContext({"obj": TestObject()})
+    context = Context({"obj": TestObject()})
     node.render(context)
 
     assert context["obj"].name == "Joe"
@@ -231,7 +233,7 @@ def test_nested_object_function():
     token = Token(TokenType.BLOCK, contents="call obj.nested.set_name('Object2')")
     node = do_call(None, token)
 
-    context = RenderContext({"obj": TestObject("Object1")})
+    context = Context({"obj": TestObject("Object1")})
     node.render(context)
 
     assert context["obj"].nested.name == "Object2"
@@ -498,3 +500,63 @@ def test_missing_template_variable():
 
     with pytest.raises(VariableDoesNotExist):
         node.render(context)
+
+
+def test_dictionary_arg_is_resolved_on_every_render():
+    template = Template("{% load dj_angles %}{% call get_name({'name': user}) %}")
+    get_name = lambda obj: obj["name"]  # noqa: E731
+
+    assert template.render(Context({"get_name": get_name, "user": "alice"})) == "alice"
+    assert template.render(Context({"get_name": get_name, "user": "bob"})) == "bob"
+
+
+def test_dictionary_arg_is_not_shared_between_templates():
+    source = "{% load dj_angles %}{% call get_name({'name': user}) %}"
+    get_name = lambda obj: obj["name"]  # noqa: E731
+
+    assert Template(source).render(Context({"get_name": get_name, "user": "alice"})) == "alice"
+    assert Template(source).render(Context({"get_name": get_name, "user": "bob"})) == "bob"
+
+
+def test_dictionary_in_unpacked_args_is_not_changed():
+    template = Template("{% load dj_angles %}{% call get_name(*people) %}")
+    people = [{"name": "1"}]
+
+    template.render(Context({"get_name": lambda obj: obj["name"], "people": people}))
+
+    assert people == [{"name": "1"}]
+
+
+def test_dictionary_and_list_args_with_other_args():
+    template = Template("{% load dj_angles %}{% call add({'a': one}, [two], 3, b=[one]) as result %}{{ result }}")
+    context = Context({"add": lambda a, b_list, c, b: a["a"] + b_list[0] + c + b[0], "one": 1, "two": 2})
+
+    assert template.render(context) == "7"
+
+
+@pytest.mark.parametrize("tag", ["call get_html()", "call data.get_html()"])
+def test_output_is_escaped(tag):
+    template = Template(f"{{% load dj_angles %}}{{% {tag} %}}")
+    get_html = lambda: "<script>"  # noqa: E731
+
+    assert template.render(Context({"get_html": get_html, "data": {"get_html": get_html}})) == "&lt;script&gt;"
+
+
+def test_output_marked_safe_is_not_escaped():
+    template = Template("{% load dj_angles %}{% call get_html() %}")
+
+    assert template.render(Context({"get_html": lambda: mark_safe("<b>")})) == "<b>"
+
+
+def test_output_is_not_escaped_when_autoescape_is_off():
+    template = Template("{% load dj_angles %}{% autoescape off %}{% call get_html() %}{% endautoescape %}")
+
+    assert template.render(Context({"get_html": lambda: "<b>"})) == "<b>"
+
+
+def test_template_output_is_not_escaped_twice():
+    template = Template(
+        "{% load dj_angles %}{% template bold(text) %}<b>{{ text }}</b>{% endtemplate %}{% call bold(name) %}"
+    )
+
+    assert template.render(Context({"name": "<i>"})) == "<b>&lt;i&gt;</b>"

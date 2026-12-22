@@ -2,8 +2,28 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from dj_angles.htmls import VOID_ELEMENTS
+from dj_angles.htmls import TAG_CONTENT_REGEX, VOID_ELEMENTS
 from dj_angles.replacers.objects import AtomicEdit
+
+_TAG_END_PATTERN = re.compile(rf"{TAG_CONTENT_REGEX}*>")
+"""From inside a tag to just after the `>` that ends it."""
+
+_OPEN_TAG_PATTERN = re.compile(r"""<(?:[^>"']|"[^"]*"|'[^']*')*""")
+"""A tag which has not ended and where every quoted attribute value is complete."""
+
+
+def _find_tag_start(html: str, position: int) -> int:
+    """Find the `<` of the tag that `position` is inside of, ignoring any `<` in an attribute value."""
+
+    nearest = tag_start = html.rfind("<", 0, position)
+
+    while tag_start != -1:
+        if _OPEN_TAG_PATTERN.fullmatch(html, tag_start, position):
+            return tag_start
+
+        tag_start = html.rfind("<", 0, tag_start)
+
+    return nearest
 
 
 @dataclass
@@ -41,8 +61,9 @@ class Element:
     def from_match(cls, html: str, match: re.Match, attr_type: str) -> "Element":
         """Find the HTML element containing a dj-* attribute match and return an instance."""
 
-        tag_start = html.rfind("<", 0, match.start())
-        tag_end = html.find(">", match.end()) + 1
+        tag_start = _find_tag_start(html, match.start())
+        tag_end_match = _TAG_END_PATTERN.match(html, match.end())
+        tag_end = tag_end_match.end() if tag_end_match else html.find(">", match.end()) + 1
         full_end = cls._find_end(html, tag_start, tag_end)
 
         original_tag = html[tag_start:tag_end]
@@ -74,7 +95,7 @@ class Element:
 
         new_tag = self.original_tag[:attr_start_in_tag] + self.original_tag[attr_end_in_tag:]
 
-        new_tag = re.sub(r"\s+>", ">", new_tag)
+        new_tag = re.sub(r"\s+>$", ">", new_tag)
         new_tag = re.sub(r"\s{2,}", " ", new_tag)
 
         return new_tag

@@ -250,7 +250,7 @@ def test_invalid_tag():
 <dj-fake-partial>
 </dj-block content>""")
 
-    assert e.exconly() == "dj_angles.exceptions.InvalidEndTagError"
+    assert str(e.value) == "</dj-block content> does not match <dj-fake-partial>"
     assert e.value.tag.tag_name == "block"
     assert e.value.last_tag.tag_name == "fake-partial"
 

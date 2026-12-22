@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from django.template import Origin
+
     from dj_angles.tags import Tag
 
 
@@ -10,11 +12,19 @@ class InvalidEndTagError(Exception):
     tag: "Tag"
     """Current tag that is being processed."""
 
-    last_tag: "Tag"
-    """The previous tag that was processed."""
+    last_tag: "Tag | None"
+    """The start tag that was expected to be closed. `None` if there isn't an open start tag."""
 
-    def __init__(self, tag: "Tag", last_tag: "Tag"):
-        super().__init__()
+    def __init__(self, tag: "Tag", last_tag: "Tag | None" = None, origin: "Origin | None" = None):
+        if last_tag is None:
+            message = f"{tag} has no start tag"
+        else:
+            message = f"{tag} does not match {last_tag}"
+
+        if origin is not None:
+            message = f"{message} in {origin}"
+
+        super().__init__(message)
 
         self.tag = tag
         self.last_tag = last_tag

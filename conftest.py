@@ -35,7 +35,6 @@ def pytest_configure():
                             "django.template.loaders.cached.Loader",
                             [
                                 "dj_angles.template_loader.Loader",
-                                "django_bird.loader.BirdLoader",
                                 "django.template.loaders.filesystem.Loader",
                                 "django.template.loaders.app_directories.Loader",
                             ],

@@ -5,6 +5,7 @@ from collections import deque
 from django.template import Context, Origin, Template, TemplateDoesNotExist, TemplateSyntaxError
 from minestrone import HTML
 
+from dj_angles.caseconverter import kebabify
 from dj_angles.exceptions import InvalidEndTagError
 from dj_angles.mappers.mapper import get_tag_map
 from dj_angles.replacers.objects import AtomicEdit, apply_edits
@@ -23,6 +24,37 @@ def _validate_template(html: str, origin: Origin | None = None) -> None:
     # It would be nice to pass in the template context here, but cannot
     # find access to it with this process, so it is empty
     inner_html_template.render(context=Context())
+
+
+def _find_closing_tag(html: str, tag_regex: re.Pattern, tag_name: str, position: int) -> re.Match | None:
+    """Find the end tag for a start tag, skipping over nested tags with the same name.
+
+    Args:
+        html: Template HTML.
+        tag_regex: The compiled regex for tags.
+        tag_name: The name of the start tag.
+        position: The position just after the start tag.
+    """
+
+    def normalize(name: str) -> str:
+        return kebabify(name.removesuffix("!"), strip_punctuation=False).lower()
+
+    tag_name = normalize(tag_name)
+    depth = 1
+
+    for match in tag_regex.finditer(html, position):
+        if normalize(match.group("tag_name")) != tag_name:
+            continue
+
+        if match.group(0).startswith("</"):
+            depth -= 1
+        elif not match.group(0).endswith("/>"):
+            depth += 1
+
+        if depth == 0:
+            return match
+
+    return None
 
 
 def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_start_tag: bool = True) -> str:
@@ -44,7 +76,7 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
 
     map_explicit_tags_only = get_setting("map_explicit_tags_only", default=False)
     slots_enabled = get_setting("slots_enabled", default=False)
-    initial_tag_regex = get_setting("initial_tag_regex", default=r"(dj-)")
+    initial_tag_regex = get_setting("initial_tag_regex", default=r"(dj-)") or ""
 
     matches_to_skip = 0
 
@@ -72,10 +104,10 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
 
         if raise_for_missing_start_tag:
             if tag.is_end:
-                last_tag: Tag = tag_queue.pop()
+                last_tag: Tag | None = tag_queue.pop() if tag_queue else None
 
-                if last_tag.tag_name != tag.tag_name:
-                    raise InvalidEndTagError(tag=tag, last_tag=last_tag)
+                if last_tag is None or last_tag.tag_name != tag.tag_name:
+                    raise InvalidEndTagError(tag=tag, last_tag=last_tag, origin=origin)
             elif not tag.is_self_closing:
                 tag_queue.append(tag)
 
@@ -95,21 +127,19 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
             # Find the next closing tag
 
             if getattr(tag, "is_error_boundary", False):
-                closing_tag_pattern = rf"</{initial_tag_regex}{tag.tag_name}"
+                closing_match = _find_closing_tag(html, tag_regex, tag.tag_name, end_of_include_tag)
             else:
-                closing_tag_pattern = rf"</{initial_tag_regex}"
-
-            closing_match = re.search(closing_tag_pattern, html[end_of_include_tag:])
+                closing_match = re.compile(rf"</{initial_tag_regex}").search(html, end_of_include_tag)
 
             if closing_match:
-                inner_html = html[end_of_include_tag : end_of_include_tag + closing_match.start()].strip()
+                inner_html = html[end_of_include_tag : closing_match.start()].strip()
 
                 if inner_html:
                     # Capture the start and end of the inner content relative to the full HTML
                     # We need to find the position of the stripped content within the raw content
                     # to preserve surrounding whitespace (like newlines) which the original implementation did.
                     raw_inner_range_start = end_of_include_tag
-                    raw_inner_range_end = end_of_include_tag + closing_match.start()
+                    raw_inner_range_end = closing_match.start()
                     raw_inner = html[raw_inner_range_start:raw_inner_range_end]
 
                     # Calculate offsets for stripped content
@@ -148,14 +178,8 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
                         )
                     else:
                         # Slots logic
-                        # duplicate loop for slots since we might not have entered if block above?
-                        # Wait, if is_error_boundary is true BUT setting is disabled?
-                        # Then we fall into else block?
-                        # If error boundary is disabled, do we want to process slots inside it?
-                        # Probably not, it's just a normal tag then?
-                        # But loop assumes it is error boundary or slot container.
-                        # If setting disabled, we do nothing with inner content here
-                        # (inner tags will be processed by outer loop because matches_to_skip is not set).
+                        # A disabled error boundary also gets here; its inner tags are replaced by the main
+                        # loop because `matches_to_skip` is not set
 
                         found_slot = False
                         for element in HTML(inner_html).elements:
@@ -181,11 +205,8 @@ def replace_tags(html: str, *, origin: Origin | None = None, raise_for_missing_s
             else:
                 raise e
 
-        if django_template_tag:
-            edits.append(
-                AtomicEdit(
-                    position=match.start(), content=django_template_tag, is_insert=False, end_position=match.end()
-                )
-            )
+        edits.append(
+            AtomicEdit(position=match.start(), content=django_template_tag, is_insert=False, end_position=match.end())
+        )
 
     return apply_edits(html, edits)

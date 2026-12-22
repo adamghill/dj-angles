@@ -31,7 +31,7 @@ class Loader(AppDirectoriesLoader):
         From https://github.com/wrabit/django-cotton/blob/ab1a98052de48266c62ff226ab0ec85b89d038b6/django_cotton/cotton_loader.py#L59.
         """
 
-        dirs = self.engine.dirs
+        dirs = list(self.engine.dirs)
 
         for app_config in apps.get_app_configs():
             template_dir = os.path.join(app_config.path, "templates")

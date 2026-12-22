@@ -85,6 +85,8 @@ If `as` is not used, a stringified result of the function will be output directl
 {% call slugify('Hello Goodbye') %} <!-- hello-goodbye -->
 ```
 
+The output is escaped in the same way as `{{ variable }}`. If a function returns HTML that is safe to output, return it with [`format_html`](https://docs.djangoproject.com/en/stable/ref/utils/#django.utils.html.format_html) or [`mark_safe`](https://docs.djangoproject.com/en/stable/ref/utils/#django.utils.safestring.mark_safe).
+
 ## Traversing
 
 ### Objects

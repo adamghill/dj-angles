@@ -1,7 +1,7 @@
 import logging
 
 from dj_angles.replacers.attributes import replace_conditionals, replace_loops, replace_values
-from dj_angles.replacers.comments import mask_comments
+from dj_angles.replacers.comments import mask_comments, unmask_comments
 from dj_angles.replacers.tags import replace_tags
 from dj_angles.replacers.variables import replace_variables
 from dj_angles.settings import get_setting
@@ -20,8 +20,8 @@ def convert_template(html: str, *, origin=None) -> str:
         The converted template HTML string.
     """
 
-    # 0. Mask comments
-    initial_tag_regex = get_setting("initial_tag_regex", default=r"(dj-)")
+    # 0. Mask comments and verbatim content
+    initial_tag_regex = get_setting("initial_tag_regex", default=r"(dj-)") or ""
 
     (html, comments) = mask_comments(html, initial_tag_regex=initial_tag_regex)
 
@@ -40,8 +40,5 @@ def convert_template(html: str, *, origin=None) -> str:
     # 5. Replace tags, e.g. `<dj-include />`
     html = replace_tags(html, origin=origin)
 
-    # 5. Unmask comments
-    for i, comment in enumerate(comments):
-        html = html.replace(f"__DJ_ANGLES_COMMENT_{i}__", comment)
-
-    return html
+    # 6. Unmask comments and verbatim content
+    return unmask_comments(html, comments, initial_tag_regex=initial_tag_regex)
