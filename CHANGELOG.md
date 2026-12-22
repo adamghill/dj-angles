@@ -23,6 +23,7 @@
 - Fix `shadow` when `<dj-include>` has an end tag.
 - Fix `>` and `<` inside of a quoted attribute.
 - Fix self-closing tags without a space, e.g. `<dj-csrf/>`.
+- Fix error boundaries raising an error for content that needs a variable, e.g. `{% call f(name) %}`.
 - Fix error boundaries, or blocks inside of a block with `error-boundary`, that are nested.
 - Fix end tags being left in the output, e.g. `</dj-call>`.
 - Fix templates being converted inside of `{% verbatim %}` and `<dj-verbatim>`.
