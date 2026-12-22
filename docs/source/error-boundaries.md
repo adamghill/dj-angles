@@ -6,6 +6,8 @@ Error boundaries are a way to handle errors in included templates. Instead of th
 Must be enabled by adding [`error_boundaries`](settings.md#error_boundaries) to the `ANGLES` settings.
 ```
 
+The details of the error are only shown when `DEBUG=True`. Otherwise the message is "There was an error." and the details are logged to the `dj_angles.tags` logger.
+
 ## Block
 
 An `error-boundary` attribute can be added to a `dj-block` to enable error boundaries. If any error occurs within that block, an error message will be displayed.

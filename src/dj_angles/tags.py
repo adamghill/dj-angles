@@ -1,3 +1,4 @@
+import logging
 import re
 from typing import TYPE_CHECKING, Optional, cast
 
@@ -17,6 +18,7 @@ from dj_angles.templates import get_template
 if TYPE_CHECKING:
     from collections import deque
 
+logger = logging.getLogger(__name__)
 
 SHADOW_ATTRIBUTE_KEY = "shadow"
 DEFAULT_ATTRIBUTE_KEY = "default"
@@ -153,7 +155,11 @@ class Tag:
 
         html = ""
 
-        if hasattr(exception, "template_debug"):
+        if not settings.DEBUG:
+            # The details have paths and parts of the template that visitors shouldn't see
+            logger.error("Error in an error boundary", exc_info=exception)
+            html = "<em>There was an error.</em>"
+        elif hasattr(exception, "template_debug"):
             template_debug = cast(dict, exception.template_debug)
             source = str(template_debug["name"])
 

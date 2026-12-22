@@ -7,6 +7,12 @@ from django.template import Context, Engine, Origin, TemplateDoesNotExist, Templ
 from dj_angles.replacers.tags import replace_tags as replace_django_template_tags
 
 
+@pytest.fixture(autouse=True)
+def debug(settings):
+    # The details of an error are only shown in debug mode
+    settings.DEBUG = True
+
+
 def _get_template_syntax_error_exception(
     name: str = "name", during: str = "during", message: str = "Fake exception"
 ) -> Exception:
@@ -174,12 +180,13 @@ def test_invalid_no_boundary():
 
 
 def test_two_error_boundaries(settings):
+    settings.DEBUG = False
     settings.ANGLES = {"error_boundaries": {"enabled": True}}
 
     expected = """
 {% block content %}
   <dj-error-boundary>
-    <div><template shadowrootmode="open"><div style='border: 1px red solid; padding: 0 24px 0 24px;' class=''><em>invalid.html</em></div></template></div>
+    <div><template shadowrootmode="open"><div style='border: 1px red solid; padding: 0 24px 0 24px;' class=''><em>There was an error.</em></div></template></div>
   </dj-error-boundary>
 {% endblock content %}
 """

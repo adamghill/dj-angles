@@ -15,6 +15,7 @@
   - `mappers.map_angles_include` and the `slots` argument of `Tag.get_django_template_tag` are removed.
 - **Breaking:** Replace what is inside of `ajax-form` for `swap='innerHTML'`. It used to replace the whole element.
 - **Security:** Fix error boundaries executing template tags in an error message, or in the output of the template in `default`. Data from the database that is in either one could run any template tag, including `{% model %}`, or add a `<script>`.
+- **Security:** Only show the details of an error in an error boundary if `DEBUG` is `True`. Otherwise they are logged.
 - **Security:** Escape the output of `{% view %}` if the response isn't HTML, e.g. `JsonResponse`.
 - **Security:** Ignore a response in `ajax-form` if its content type isn't HTML.
 - Fix dictionary arguments of `{% call %}`, `{% model %}` and `{% view %}` keeping the values from the first render, which could show one user's data to another user.

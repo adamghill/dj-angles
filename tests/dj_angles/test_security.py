@@ -73,7 +73,9 @@ def test_view_autoescape_off():
 
 @pytest.mark.parametrize("with_debug", [True, False])
 @pytest.mark.parametrize("with_tried", [True, False])
-def test_error_boundary_escapes_the_error(monkeypatch, with_debug, with_tried):
+def test_error_boundary_escapes_the_error(monkeypatch, settings, with_debug, with_tried):
+    settings.DEBUG = True
+
     from django.template import TemplateSyntaxError
 
     def fail(*args, **kwargs):
@@ -219,3 +221,13 @@ def test_user_data_is_always_escaped(page_settings, html):
     assert Parser(rendered).found == []
     assert "LEAKED VALUE" not in rendered
     assert "ONXSS" in rendered.upper()
+
+
+def test_error_boundary_hides_the_details_in_production(settings, caplog):
+    settings.DEBUG = False
+    html = "<dj-error-boundary><dj-include 'secret-path.html' /></dj-error-boundary>"
+    rendered = render(html)
+
+    assert "There was an error." in rendered
+    assert "secret-path" not in rendered
+    assert "secret-path" in caplog.text
