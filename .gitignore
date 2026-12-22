@@ -12,3 +12,4 @@ docs/build
 .ruff_cache/
 .cache/
 .benchmarks/
+.hypothesis/
