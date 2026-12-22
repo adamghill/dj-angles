@@ -89,26 +89,3 @@ def test_empty_tag_prefix(settings):
     settings.ANGLES = {"initial_tag_regex": None, "map_explicit_tags_only": True}
 
     assert convert_template("<debug /><p>a</p>") == "{% debug %}<p>a</p>"
-
-
-@pytest.mark.parametrize(
-    ("attribute", "expected"),
-    [
-        ("", '<dj-slot><slot name="a"><b slot="a">c</b></slot></dj-slot>'),
-        ("no-wrap", '<slot name="a"><b slot="a">c</b></slot>'),
-        (
-            "shadow",
-            '<dj-slot><template shadowrootmode=\'open\'><slot name="a"><b slot="a">c</b></slot></template></dj-slot>',
-        ),
-    ],
-)
-def test_slots_with_wrapping_attributes(attribute, expected, settings, tmp_path):
-    (tmp_path / "slot.html").write_text('<slot name="a"></slot>')
-    settings.ANGLES = {"slots_enabled": True}
-    settings.TEMPLATES = [
-        {"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [str(tmp_path)]},
-    ]
-
-    template = f"<dj-include 'slot.html' {attribute}><b slot='a'>c</b></dj-include>"
-
-    assert convert_template(template) == expected

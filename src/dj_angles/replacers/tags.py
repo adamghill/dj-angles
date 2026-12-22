@@ -3,7 +3,6 @@ import re
 from collections import deque
 
 from django.template import Context, Origin, Template, TemplateDoesNotExist, TemplateSyntaxError
-from minestrone import HTML
 
 from dj_angles.caseconverter import kebabify
 from dj_angles.exceptions import InvalidEndTagError
@@ -78,9 +77,7 @@ def replace_tags(
     tag_queue: deque = deque()
     tag_map = get_tag_map()
 
-    map_explicit_tags_only = get_setting("map_explicit_tags_only", default=False)
     slots_enabled = get_setting("slots_enabled", default=False)
-    initial_tag_regex = get_setting("initial_tag_regex", default=r"(dj-)") or ""
 
     matches_to_skip = 0
 
@@ -95,9 +92,7 @@ def replace_tags(
         template_tag_args = match.group("template_tag_args").strip()
         template_tag_args = replace_newlines(template_tag_args, " ")
 
-        if (
-            map_explicit_tags_only or tag_map.get(None) is None
-        ) and tag_name.lower() not in tag_map:
+        if not tag_map.is_mapped(tag_name):
             continue
 
         tag = Tag(
@@ -117,106 +112,49 @@ def replace_tags(
             elif not tag.is_self_closing:
                 tag_queue.append(tag)
 
-        slots = []
+        closing_match = None
 
-        # Parse the inner HTML for includes to handle slots or error boundaries
-        if (
-            not tag.is_self_closing
-            and not tag.is_end
-            and (
-                (slots_enabled and (tag.django_template_tag is None or tag.is_include))
-                or getattr(tag, "is_error_boundary", False)
-            )
-        ):
-            end_of_include_tag = match.end()
+        has_content = tag.is_error_boundary or (slots_enabled and tag.is_include)
 
-            # Find the next closing tag
+        if has_content and not tag.is_self_closing and not tag.is_end:
+            closing_match = _find_closing_tag(html, tag_regex, tag.tag_name, match.end())
 
-            if getattr(tag, "is_error_boundary", False):
-                closing_match = _find_closing_tag(html, tag_regex, tag.tag_name, end_of_include_tag)
-            else:
-                closing_match = re.compile(rf"</{initial_tag_regex}").search(
-                    html, end_of_include_tag
-                )
+        if closing_match and (inner_html := html[match.end() : closing_match.start()].strip()):
+            if tag.is_error_boundary:
+                if get_setting(key_path="error_boundaries", setting_name="enabled", default=True):
+                    # The inner tags are replaced here instead of by this loop
+                    matches_to_skip = len(
+                        tag_regex.findall(html, match.end(), closing_match.start())
+                    )
 
-            if closing_match:
-                inner_html = html[end_of_include_tag : closing_match.start()].strip()
-
-                if inner_html:
-                    # Capture the start and end of the inner content relative to the full HTML
-                    # We need to find the position of the stripped content within the raw content
-                    # to preserve surrounding whitespace (like newlines) which the original implementation did.
-                    raw_inner_range_start = end_of_include_tag
-                    raw_inner_range_end = closing_match.start()
-                    raw_inner = html[raw_inner_range_start:raw_inner_range_end]
-
-                    # Calculate offsets for stripped content
-                    leading_whitespace_len = len(raw_inner) - len(raw_inner.lstrip())
-                    trailing_whitespace_len = len(raw_inner) - len(raw_inner.rstrip())
-
-                    inner_start_pos = raw_inner_range_start + leading_whitespace_len
-                    inner_end_pos = raw_inner_range_end - trailing_whitespace_len
-
-                    if (
-                        getattr(tag, "is_error_boundary", False)
-                        and get_setting(
-                            key_path="error_boundaries", setting_name="enabled", default=True
+                    try:
+                        content = replace_tags(
+                            inner_html,
+                            origin=origin,
+                            raise_for_missing_start_tag=raise_for_missing_start_tag,
                         )
-                        is True
-                    ):
-                        # Skip processing the inner tags in the main loop since we are handling them recursively/here
-                        matches_to_skip = len(re.findall(tag_regex, raw_inner))
+                        _validate_template(content, origin=origin)
+                    except (TemplateDoesNotExist, TemplateSyntaxError) as e:
+                        content = tag.get_error_html(e)
 
-                        try:
-                            parsed_inner_html = replace_tags(
-                                inner_html,
-                                origin=origin,
-                                raise_for_missing_start_tag=raise_for_missing_start_tag,
-                            )
-
-                            # Parse the inner HTML and create a template to check for syntax errors
-                            _validate_template(parsed_inner_html, origin=origin)
-
-                            replacements_content = parsed_inner_html
-                        except (TemplateDoesNotExist, TemplateSyntaxError) as e:
-                            replacements_content = tag.get_error_html(e)
-
-                        edits.append(
-                            AtomicEdit(
-                                position=inner_start_pos,
-                                content=replacements_content,
-                                is_insert=False,
-                                end_position=inner_end_pos,
-                            )
+                    # Keep the whitespace around the content
+                    inner_start = html.index(inner_html, match.end())
+                    edits.append(
+                        AtomicEdit(
+                            position=inner_start,
+                            content=content,
+                            is_insert=False,
+                            end_position=inner_start + len(inner_html),
                         )
-                    else:
-                        # Slots logic
-                        # A disabled error boundary also gets here; its inner tags are replaced by the main
-                        # loop because `matches_to_skip` is not set
-
-                        found_slot = False
-                        for element in HTML(inner_html).elements:
-                            if slot_name := element.attributes.get("slot"):
-                                slots.append((slot_name, element))
-                                found_slot = True
-
-                        if found_slot:
-                            # Remove slot content from the current HTML because it will be injected into the include
-                            # component; use calculated inner_start_pos and inner_end_pos to precisely target the
-                            # stripped content
-                            edits.append(
-                                AtomicEdit(
-                                    position=inner_start_pos,
-                                    content="",
-                                    is_insert=False,
-                                    end_position=inner_end_pos,
-                                )
-                            )
+                    )
+            elif raise_for_missing_start_tag:
+                # The end tag uses this from its start tag
+                tag.has_slot_content = True
 
         try:
-            django_template_tag = tag.get_django_template_tag(slots=slots)
+            django_template_tag = tag.get_django_template_tag()
         except (TemplateDoesNotExist, TemplateSyntaxError) as e:
-            if getattr(tag, "is_error_boundary", False):
+            if tag.is_error_boundary:
                 django_template_tag = tag.get_error_html(e)
             else:
                 raise e

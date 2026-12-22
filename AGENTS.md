@@ -33,14 +33,21 @@ one before:
    at the end.
 2. `replacers/attributes/` handles `dj-if`, `dj-for` and `dj-value`.
 3. `replacers/variables.py` handles `{{ a or b }}` and `{{ a if b else c }}`.
-4. `replacers/tags.py` finds each tag, and calls the mapper for its name from `mappers/mapper.py`.
+4. `replacers/slots.py` puts template tags around `<slot>` and the content for slots.
+5. `replacers/tags.py` finds each tag, and calls the mapper for its name from `mappers/mapper.py`.
 
 Steps collect `AtomicEdit`s with positions in the original string and apply them together.
+
+Slots are rendered by `templatetags/dj_angles_slots.py`, which the loader adds to the template
+engine. The content is rendered first, in the context of the page. The component is rendered next,
+and each `<slot>` finds its content in Django's render context.
 
 ## Rules
 
 - **Never change parsed arguments while rendering.** Django renders one parsed template for many
   requests, so a changed argument shows one user's data to another.
+- **Never render a template while converting one.** There is no context yet. Error boundaries do it
+  to find errors, and throw the result away.
 - **Escape what a template tag outputs** in the same way as `{{ variable }}`.
 - **A tag that isn't understood is an error or is left alone.** Never output half of it.
 - An empty string from a mapper removes the tag.
@@ -52,4 +59,7 @@ Check these for each new release:
 
 - `django.template.base.render_value_in_context`
 - `django.template.loaders.app_directories.Loader`: `get_dirs`, `get_contents` and `engine.dirs`
+- `django.template.loader_tags`: `do_include`, `construct_relative_path`, and `IncludeNode`'s
+  attributes and `render`, which `SlotsIncludeNode` copies
+- `Template._render`, `RenderContext.push_state` and `Engine.template_builtins`
 - `template_debug` and `tried` on template exceptions, used by error boundaries

@@ -2,13 +2,13 @@ import re
 from typing import TYPE_CHECKING, Optional, cast
 
 from django.conf import settings
-from minestrone import Element
 
 from dj_angles.attributes import Attributes
 from dj_angles.caseconverter import kebabify
 from dj_angles.exceptions import MissingAttributeError
 from dj_angles.htmls import VOID_ELEMENTS
-from dj_angles.mappers.angles import map_angles_include
+from dj_angles.mappers.angles import default_mapper
+from dj_angles.mappers.include import map_include
 from dj_angles.mappers.mapper import TagMap, get_tag_map
 from dj_angles.settings import get_setting
 from dj_angles.strings import dequotify
@@ -67,6 +67,9 @@ class Tag:
     """What to display if there is an error. Can be a string or a template."""
 
     inner_html: str | None = None
+
+    has_slot_content: bool = False
+    """Whether or not there is content inside of the tag for the slots of the included template."""
 
     def __init__(
         self,
@@ -205,16 +208,8 @@ class Tag:
 
         return html
 
-    def get_django_template_tag(self, slots: list[tuple[str, Element]] | None = None) -> str:
-        """Generate the Django template tag.
-
-        Args:
-            param slots: List of slots which is a tuple of slot name and inner html.
-        """
-
-        if slots and self.is_include:
-            self.django_template_tag = map_angles_include
-            self.slots = slots
+    def get_django_template_tag(self) -> str:
+        """Generate the Django template tag."""
 
         if callable(self.django_template_tag):
             return str(
@@ -297,12 +292,9 @@ class Tag:
 
     @property
     def is_include(self):
-        """Whether the Django template tag is `include`."""
+        """Whether the tag includes a template, e.g. `<dj-include 'partial.html'>` or `<dj-partial>`."""
 
-        return (
-            callable(self.django_template_tag)
-            and getattr(self.django_template_tag, "__name__", None) == "map_include"
-        )
+        return self.django_template_tag in (map_include, default_mapper)
 
     @property
     def can_be_void(self):

@@ -4,8 +4,18 @@
 
 - **Breaking:** Remove support for Python 3.10 and for Django before 5.2.
 - **Breaking:** Escape the output of `{% call %}` and `{% model %}` in the same way as `{{ variable }}`. Return HTML from a function with `format_html` or `mark_safe`.
+- **Breaking:** Render components with slots at the same time as the rest of the page. If you use slots:
+  - The component can use the context and its own `with` arguments. Variables used to be blank.
+  - Only elements directly inside of the component's tag are used for its slots.
+  - Content that isn't for a slot is kept instead of removed.
+  - A component that doesn't exist raises `TemplateDoesNotExist`.
+  - `mappers.map_angles_include` and the `slots` argument of `Tag.get_django_template_tag` are removed.
 - **Breaking:** Replace what is inside of `ajax-form` for `swap='innerHTML'`. It used to replace the whole element.
 - Fix dictionary arguments of `{% call %}`, `{% model %}` and `{% view %}` keeping the values from the first render, which could show one user's data to another user.
+- Add slots for short component tags, e.g. `<dj-card>`, and for components inside of other components.
+- Add a default slot, `<slot></slot>`, for content that isn't for a named slot.
+- Fix `dj-if`, `dj-for`, `dj-angles` tags, and more than one element for the same slot, in the content for slots.
+- Remove the `minestrone` dependency.
 - Fix `<dj-comment>` sending its content to the browser.
 - Fix `{% call %}` ignoring arguments after a dictionary or list, and variables inside of a dictionary or list keyword argument.
 - Fix `{% view %}` getting extra arguments each time a template is compiled.

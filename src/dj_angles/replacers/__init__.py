@@ -2,6 +2,7 @@ import logging
 
 from dj_angles.replacers.attributes import replace_conditionals, replace_loops, replace_values
 from dj_angles.replacers.comments import mask_comments, unmask_comments
+from dj_angles.replacers.slots import replace_slots
 from dj_angles.replacers.tags import replace_tags
 from dj_angles.replacers.variables import replace_variables
 from dj_angles.settings import get_setting
@@ -37,8 +38,11 @@ def convert_template(html: str, *, origin=None) -> str:
     # 4. Replace value attributes, e.g. `<div dj-value="request.user">`
     html = replace_values(html)
 
-    # 5. Replace tags, e.g. `<dj-include />`
+    # 5. Replace slots, e.g. `<slot name="title">` and `<span slot="title">`
+    html = replace_slots(html)
+
+    # 6. Replace tags, e.g. `<dj-include />`
     html = replace_tags(html, origin=origin)
 
-    # 6. Unmask comments and verbatim content
+    # 7. Unmask comments and verbatim content
     return unmask_comments(html, comments, initial_tag_regex=initial_tag_regex)

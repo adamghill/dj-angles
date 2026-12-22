@@ -102,6 +102,14 @@ class TagMap(UserDict):
             # Add the default with a magic key of `None`
             self.data.update({None: import_string(default_mapper)})
 
+    def is_mapped(self, tag_name: str) -> bool:
+        """Whether a tag gets replaced, either by its own mapper or by the default mapper."""
+
+        if get_setting("map_explicit_tags_only", default=False) or self.data.get(None) is None:
+            return tag_name.lower() in self.data
+
+        return True
+
     def import_strings(self):
         """Try importing any values that are strings."""
 

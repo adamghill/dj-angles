@@ -2,12 +2,24 @@ import os
 
 from django.apps import apps
 from django.template import TemplateDoesNotExist
+from django.template.library import import_library
 from django.template.loaders.app_directories import Loader as AppDirectoriesLoader
 
 from dj_angles.replacers import convert_template
 
+SLOTS_LIBRARY = "dj_angles.templatetags.dj_angles_slots"
+
 
 class Loader(AppDirectoriesLoader):
+    def __init__(self, engine):
+        super().__init__(engine)
+
+        # Converted templates use these tags, so make them available without `{% load %}`
+        library = import_library(SLOTS_LIBRARY)
+
+        if library not in engine.template_builtins:
+            engine.template_builtins.append(library)
+
     def _get_template_string(self, template_name):
         """Get the string content as a template."""
 
