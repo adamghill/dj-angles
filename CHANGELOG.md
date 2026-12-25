@@ -4,7 +4,7 @@
 
 - Fix `dj-if`, `dj-for` and `dj-value` only applying to the start tag if the name of the element has a `-` or a variable in it, e.g. `<my-card dj-if="a">` or `<h{{ level }} dj-if="a">`. The content of the element was always shown.
 - Fix an element with a `dj-` attribute ending at an end tag in a comment, a script or an attribute value, e.g. `<div dj-if="a"><!-- </div> --></div>`.
-- Leave a `dj-` tag that is never finished alone, e.g. `<dj-csrf</p>`.
+- Leave a `dj-` tag that is never finished, or doesn't have a name, alone, e.g. `<dj-csrf</p>` or `<dj-->`.
 - Fix a `dj-` tag, or an element with a `slot` attribute, ending at a `>` inside of a Django tag, e.g. `<dj-form {% if a > 1 %}hidden{% endif %}>`, and at the wrong place for a quote on its own, e.g. `title=it's`.
 - Fix the `=` being removed if there are spaces around it, e.g. `<dj-form class = 'a'>`.
 - Fix parts of a `dj-` tag being removed if it has more than one Django tag or variable, e.g. `<dj-form data-a={{ a }} data-b={{ b }}>`.

@@ -48,7 +48,13 @@ def _get_angles_tags(html: str) -> list[tuple[HtmlTag, str]]:
         return tags
 
     for html_tag in get_html_tags(html):
-        if html_tag.start >= end and (name := html_tag.get_name_after(prefix)):
+        if html_tag.start < end:
+            continue
+
+        name = html_tag.get_name_after(prefix)
+
+        # `<dj-->` doesn't have a name, because the `-` is removed from it
+        if name and _normalize_name(name):
             tags.append((html_tag, name))
             end = html_tag.end
 
