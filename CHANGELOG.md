@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Security:** Fix error boundaries executing template tags in an error message, or in the output of the template in `default`. Data from the database that is in either one could run any template tag, including `{% model %}`, or add a `<script>`.
+- **Security:** Only show the details of an error in an error boundary if `DEBUG` is `True`. Otherwise they are logged.
+- **Security:** Escape the output of `{% view %}` if the response isn't HTML, e.g. `JsonResponse`.
+- **Security:** Ignore a response in `ajax-form` if its content type isn't HTML.
+- Fix error boundaries raising an error for content that needs a variable, e.g. `{% call f(name) %}`.
+
 ## 0.28.0
 
 - **Breaking:** Remove support for Python 3.10 and for Django before 5.2.
@@ -14,10 +20,6 @@
   - A component that doesn't exist raises `TemplateDoesNotExist`.
   - `mappers.map_angles_include` and the `slots` argument of `Tag.get_django_template_tag` are removed.
 - **Breaking:** Replace what is inside of `ajax-form` for `swap='innerHTML'`. It used to replace the whole element.
-- **Security:** Fix error boundaries executing template tags in an error message, or in the output of the template in `default`. Data from the database that is in either one could run any template tag, including `{% model %}`, or add a `<script>`.
-- **Security:** Only show the details of an error in an error boundary if `DEBUG` is `True`. Otherwise they are logged.
-- **Security:** Escape the output of `{% view %}` if the response isn't HTML, e.g. `JsonResponse`.
-- **Security:** Ignore a response in `ajax-form` if its content type isn't HTML.
 - Fix dictionary arguments of `{% call %}`, `{% model %}` and `{% view %}` keeping the values from the first render, which could show one user's data to another user.
 - Add slots for short component tags, e.g. `<dj-card>`, and for components inside of other components.
 - Add a default slot, `<slot></slot>`, for content that isn't for a named slot.
@@ -30,7 +32,6 @@
 - Fix `shadow` when `<dj-include>` has an end tag.
 - Fix `>` and `<` inside of a quoted attribute.
 - Fix self-closing tags without a space, e.g. `<dj-csrf/>`.
-- Fix error boundaries raising an error for content that needs a variable, e.g. `{% call f(name) %}`.
 - Fix error boundaries, or blocks inside of a block with `error-boundary`, that are nested.
 - Fix end tags being left in the output, e.g. `</dj-call>`.
 - Fix templates being converted inside of `{% verbatim %}` and `<dj-verbatim>`.
