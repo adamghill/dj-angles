@@ -53,3 +53,11 @@ def partial(request):
 <!-- www/templates/www/index.html -->
 {% view 'www:partial' %}
 ```
+
+## Security
+
+The view is responsible for escaping its HTML, for example by rendering a template. If the response isn't HTML, e.g. a `JsonResponse`, the output is escaped.
+
+```{warning}
+The view is called directly, so middleware does not run for it. `LoginRequiredMiddleware` does not protect a view that is used in a template tag. Use a decorator, e.g. `@login_required`, or check for permissions in the page that includes it.
+```

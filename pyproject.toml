@@ -51,6 +51,7 @@ dev = [
     "pytest-django>=4.9",
     "pytest-benchmark>=4",
     "pytest-cov",
+    "hypothesis>=6",
     "nox",
     "tzdata",
     # The libraries that dj-angles integrates with

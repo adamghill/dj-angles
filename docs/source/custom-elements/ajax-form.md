@@ -57,6 +57,8 @@ Defines how the form should be replaced after submission. Defaults to `outerHTML
 - `outerHTML` replaces the `ajax-form` element with the response
 - `innerHTML` keeps the `ajax-form` element and replaces what is inside of it with the response
 
+The content type of the response must be HTML. Any other response is ignored, and a warning is logged in the browser's console.
+
 ```html
 <ajax-form swap='outerHTML'>
   <form action='/submit' method='POST'>

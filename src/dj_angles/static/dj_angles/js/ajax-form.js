@@ -81,6 +81,13 @@ class AjaxForm extends HTMLElement {
           throw new Error(response.statusText)
         }
 
+        // Anything else, e.g. JSON, isn't escaped for HTML so it isn't safe to put on the page
+        const contentType = response.headers.get('Content-Type') || ''
+
+        if (!/^(text\/html|application\/xhtml\+xml)\s*(;|$)/i.test(contentType.trim())) {
+          throw new Error(`Response must be HTML, got '${contentType}'`)
+        }
+
         // Get the replacement HTML from the response
         const html = await response.text()
 

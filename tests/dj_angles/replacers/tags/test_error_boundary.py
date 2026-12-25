@@ -1,9 +1,16 @@
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from django.template import Origin, TemplateDoesNotExist, TemplateSyntaxError
+from django.template import Context, Engine, Origin, TemplateDoesNotExist, TemplateSyntaxError
 
 from dj_angles.replacers.tags import replace_tags as replace_django_template_tags
+
+
+@pytest.fixture(autouse=True)
+def debug(settings):
+    # The details of an error are only shown in debug mode
+    settings.DEBUG = True
 
 
 def _get_template_syntax_error_exception(
@@ -173,12 +180,13 @@ def test_invalid_no_boundary():
 
 
 def test_two_error_boundaries(settings):
+    settings.DEBUG = False
     settings.ANGLES = {"error_boundaries": {"enabled": True}}
 
     expected = """
 {% block content %}
   <dj-error-boundary>
-    <div><template shadowrootmode="open"><div style='border: 1px red solid; padding: 0 24px 0 24px;' class=''><em>invalid.html</em></div></template></div>
+    <div><template shadowrootmode="open"><div style='border: 1px red solid; padding: 0 24px 0 24px;' class=''><em>There was an error.</em></div></template></div>
   </dj-error-boundary>
 {% endblock content %}
 """
@@ -195,3 +203,36 @@ def test_two_error_boundaries(settings):
     actual = replace_django_template_tags(template, origin=origin)
 
     assert actual == expected
+
+
+@pytest.mark.parametrize(
+    "tag",
+    [
+        "{% call f(name) %}",
+        "{% call f(name=name) %}",
+        "{% call f(user.name) %}",
+        "{% widthratio number total 100 %}",
+    ],
+)
+def test_content_that_needs_the_context(tag):
+    engine = Engine(builtins=["dj_angles.templatetags.dj_angles"])
+    html = replace_django_template_tags(f"<dj-error-boundary>{tag}</dj-error-boundary>")
+    context = {
+        "f": lambda name: name,
+        "name": "alice",
+        "user": SimpleNamespace(name="alice"),
+        "number": 1,
+        "total": 2,
+    }
+
+    assert engine.from_string(html).render(Context(context)) in (
+        "<dj-error-boundary>alice</dj-error-boundary>",
+        "<dj-error-boundary>50</dj-error-boundary>",
+    )
+
+
+def test_content_that_fails_without_the_context():
+    # Whether this works can only be known when the page is rendered
+    template = "<dj-error-boundary>{% regroup a by b as c %}{% call f(a) %}</dj-error-boundary>"
+
+    assert replace_django_template_tags(template) == template

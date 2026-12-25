@@ -14,6 +14,8 @@ What's different here:
   regex must still not hang on a tag that is never closed.
 - Tests mirror the package in `tests/dj_angles/` instead of `tests/unit/`.
 - `ajax-form.js` is tested with node's own test runner in `tests/js/`, without dependencies.
+- `test_properties.py` checks rules for every template with Hypothesis. When it finds a bug, add the
+  template it prints as a regular test too.
 - The libraries that `dj-angles` integrates with are in the `dev` group, because the tests use them.
 
 ```bash
@@ -49,6 +51,8 @@ and each `<slot>` finds its content in Django's render context.
 - **Never render a template while converting one.** There is no context yet. Error boundaries do it
   to find errors, and throw the result away.
 - **Escape what a template tag outputs** in the same way as `{{ variable }}`.
+- **Never put data in the source of a template** while converting it: `{{` and `{%` in it get executed,
+  and HTML escaping doesn't prevent that. Use `escape_template_text`.
 - **A tag that isn't understood is an error or is left alone.** Never output half of it.
 - An empty string from a mapper removes the tag.
 - To find where an HTML tag ends, use `TAG_CONTENT_REGEX`: a quoted attribute can contain `>`.

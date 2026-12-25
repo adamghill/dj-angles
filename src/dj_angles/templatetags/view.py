@@ -4,6 +4,7 @@ import logging
 
 from django.template import TemplateSyntaxError
 from django.urls import NoReverseMatch, resolve, reverse
+from django.utils.html import conditional_escape
 from django.utils.module_loading import import_string
 from django.views import View
 
@@ -11,6 +12,9 @@ from dj_angles.evaluator import eval_value
 from dj_angles.templatetags.call import CallNode, get_tag_args
 
 logger = logging.getLogger(__name__)
+
+HTML_CONTENT_TYPES = ("text/html", "application/xhtml+xml", "image/svg+xml")
+"""Content types where the view is responsible for escaping."""
 
 
 class ViewNode(CallNode):
@@ -94,6 +98,12 @@ class ViewNode(CallNode):
         if self.context_variable_name:
             context.push({self.context_variable_name: content})
             return ""
+
+        content_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
+
+        if context.autoescape and content_type not in HTML_CONTENT_TYPES:
+            # For example JSON, where the view has no reason to escape HTML
+            return conditional_escape(content)
 
         return content
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Security:** Fix error boundaries executing template tags in an error message, or in the output of the template in `default`. Data from the database that is in either one could run any template tag, including `{% model %}`, or add a `<script>`.
+- **Security:** Only show the details of an error in an error boundary if `DEBUG` is `True`. Otherwise they are logged.
+- **Security:** Escape the output of `{% view %}` if the response isn't HTML, e.g. `JsonResponse`.
+- **Security:** Ignore a response in `ajax-form` if its content type isn't HTML.
+- Fix error boundaries raising an error for content that needs a variable, e.g. `{% call f(name) %}`.
 - Fix `dj-if`, `dj-for` and `dj-value` being replaced in text, scripts and attribute values, instead of only as an attribute.
 - Fix `dj-if`, `dj-for` and `dj-value` before a Django tag with a `>`, e.g. `<p dj-if="a" {% if b > 1 %}hidden{% endif %}>`.
 - Add `dj-cinch` integration.
