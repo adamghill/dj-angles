@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Breaking:** Remove support for Python 3.10 and for Django before 5.2.
+- **Breaking:** Remove support for `django-bird` before 0.14. `get_template_loaders` no longer adds its template loader, which 0.14 removed.
 - **Breaking:** Escape the output of `{% call %}` and `{% model %}` in the same way as `{{ variable }}`. Return HTML from a function with `format_html` or `mark_safe`.
 - **Breaking:** Render components with slots at the same time as the rest of the page. If you use slots:
   - The component can use the context and its own `with` arguments. Variables used to be blank.
@@ -30,7 +31,6 @@
 - Fix the list of template directories growing each time a template is loaded without the cached loader.
 - Fix a template with a missing `}}` taking forever to load.
 - Fix `initial_tag_regex` set to `None`.
-- Fix `get_template_loaders` for `django-bird` 0.14 and later, which removed its template loader.
 - Add a message to `InvalidEndTagError`, and raise it for an end tag without a start tag.
 
 ## 0.27.0

@@ -25,7 +25,7 @@ TEMPLATES = [{
 ```
 
 ```{note}
-`get_template_loaders` returns a list of template loaders to enable `dj-angles`. It automatically handles caching templates when `DEBUG=False` and integrates `django-components`, `django-viewcomponent`, `django-bird`, and `django-template-partials` template loaders if they are installed.
+`get_template_loaders` returns a list of template loaders to enable `dj-angles`. It automatically handles caching templates when `DEBUG=False` and integrates `django-components`, `django-viewcomponent`, and `django-template-partials` template loaders if they are installed.
 ```
 
 ## Template Tags

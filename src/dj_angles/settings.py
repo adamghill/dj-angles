@@ -51,10 +51,6 @@ def get_template_loaders(cached: bool | None = None) -> list[str] | list[tuple[s
         "django.template.loaders.app_directories.Loader",
     ]
 
-    if is_module_available("django_bird.loader"):
-        # Removed in django-bird 0.14
-        loaders.insert(1, "django_bird.loader.BirdLoader")
-
     if is_module_available("django_components"):
         loaders.append("django_components.template_loader.Loader")
 
