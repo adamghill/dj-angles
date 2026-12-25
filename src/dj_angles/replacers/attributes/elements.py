@@ -2,27 +2,40 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from dj_angles.htmls import OPEN_TAG_REGEX, TAG_CONTENT_REGEX, VOID_ELEMENTS
+from dj_angles.htmls import (
+    OPEN_TAG_REGEX,
+    OPEN_TAG_WITH_STRAY_QUOTE_REGEX,
+    TAG_WITH_DJANGO_CONTENT_REGEX,
+    VOID_ELEMENTS,
+)
 from dj_angles.replacers.objects import AtomicEdit
 
-_TAG_END_PATTERN = re.compile(rf"{TAG_CONTENT_REGEX}*>")
+_TAG_END_PATTERN = re.compile(rf"{TAG_WITH_DJANGO_CONTENT_REGEX}>")
 """From inside a tag to just after the `>` that ends it."""
 
-_OPEN_TAG_PATTERN = re.compile(OPEN_TAG_REGEX)
+# In order: `<c` is only the start of a tag in `<p title="b <c" dj-if="a">` if a quote can be on its own
+_OPEN_TAG_PATTERNS = (
+    re.compile(OPEN_TAG_REGEX),
+    re.compile(OPEN_TAG_WITH_STRAY_QUOTE_REGEX),
+)
 
 
-def _find_tag_start(html: str, position: int) -> int:
-    """Find the `<` of the tag that `position` is inside of, ignoring any `<` in an attribute value."""
+def _find_tag_start(html: str, position: int) -> int | None:
+    """Find the `<` of the tag that `position` is inside of, ignoring any `<` in an attribute value.
 
-    nearest = tag_start = html.rfind("<", 0, position)
+    Returns `None` if the position is in text or in an attribute value.
+    """
 
-    while tag_start != -1:
-        if _OPEN_TAG_PATTERN.fullmatch(html, tag_start, position):
-            return tag_start
+    for pattern in _OPEN_TAG_PATTERNS:
+        tag_start = html.rfind("<", 0, position)
 
-        tag_start = html.rfind("<", 0, tag_start)
+        while tag_start != -1:
+            if pattern.fullmatch(html, tag_start, position):
+                return tag_start
 
-    return nearest
+            tag_start = html.rfind("<", 0, tag_start)
+
+    return None
 
 
 @dataclass
@@ -57,10 +70,17 @@ class Element:
     """The value of the dj-* attribute, e.g. the condition for ``dj-if`` or the variable for ``dj-value``."""
 
     @classmethod
-    def from_match(cls, html: str, match: re.Match, attr_type: str) -> "Element":
-        """Find the HTML element containing a dj-* attribute match and return an instance."""
+    def from_match(cls, html: str, match: re.Match, attr_type: str) -> Optional["Element"]:
+        """Find the HTML element containing a dj-* attribute match and return an instance.
+
+        Returns `None` if the match is not an attribute, e.g. it is in text.
+        """
 
         tag_start = _find_tag_start(html, match.start())
+
+        if tag_start is None:
+            return None
+
         tag_end_match = _TAG_END_PATTERN.match(html, match.end())
         tag_end = tag_end_match.end() if tag_end_match else html.find(">", match.end()) + 1
         full_end = cls._find_end(html, tag_start, tag_end)

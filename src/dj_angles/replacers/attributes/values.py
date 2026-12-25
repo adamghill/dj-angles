@@ -30,6 +30,11 @@ def replace_values(html: str) -> str:
     elements: list[Element] = []
 
     for match in re.finditer(attr_pattern, html):
+        element = Element.from_match(html, match, "value")
+
+        if element is None:
+            continue
+
         condition = (
             match.group("double_quote")
             or match.group("single_quote")
@@ -44,8 +49,6 @@ def replace_values(html: str) -> str:
         if match.group("unquoted"):
             attr_name = match.group(1)
             raise AssertionError(f"{attr_name} attribute value must be quoted")
-
-        element = Element.from_match(html, match, "value")
 
         if element.is_closing:
             attr_name = match.group(1)
