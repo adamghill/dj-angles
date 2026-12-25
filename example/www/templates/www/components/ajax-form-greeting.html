@@ -1,0 +1,11 @@
+<form action='/ajax-form/greeting' method='POST'>
+  {% csrf_token %}
+
+  <label for='name'>Name</label>
+  <input type='text' id='name' name='name' value='{{ name }}'>
+
+  <button type='submit' name='greeting' value='Hello'>Say hello</button>
+  <button type='submit' name='greeting' value='Goodbye'>Say goodbye</button>
+</form>
+
+<p dj-if='greeting'>{{ greeting }}, {{ name|default:"stranger" }}! Submitted at {% now "H:i:s" %}.</p>

@@ -1,5 +1,8 @@
 from django.http import Http404
 from django.shortcuts import render
+from django.views.decorators.http import require_GET, require_POST
+
+COLORS = ["red", "orange", "yellow", "green", "blue", "purple"]
 
 
 def view(request):
@@ -17,3 +20,29 @@ def view(request):
 
 def view_include(request):
     return render(request, "www/view-include.html")
+
+
+@require_POST
+def ajax_form_greeting(request):
+    context = {"name": request.POST.get("name"), "greeting": request.POST.get("greeting")}
+
+    return render(request, "www/components/ajax-form-greeting.html", context)
+
+
+@require_GET
+def ajax_form_search(request):
+    q = request.GET.get("q", "")
+    context = {
+        "q": q,
+        "searched": True,
+        "colors": [color for color in COLORS if q.lower() in color],
+    }
+
+    return render(request, "www/components/ajax-form-search.html", context)
+
+
+@require_POST
+def ajax_form_upload(request):
+    return render(
+        request, "www/components/ajax-form-upload.html", {"file": request.FILES.get("file")}
+    )

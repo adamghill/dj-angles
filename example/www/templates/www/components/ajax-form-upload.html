@@ -1,0 +1,12 @@
+<ajax-form>
+  <form action='/ajax-form/upload' method='POST' enctype='multipart/form-data'>
+    {% csrf_token %}
+
+    <label for='file'>File</label>
+    <input type='file' id='file' name='file' required>
+
+    <button type='submit'>Upload</button>
+  </form>
+
+  <p dj-if='file'>Received {{ file.name }} ({{ file.size }} bytes). It was not saved.</p>
+</ajax-form>

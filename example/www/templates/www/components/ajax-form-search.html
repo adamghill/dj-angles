@@ -1,0 +1,10 @@
+<ajax-form>
+  <form action='/ajax-form/search' method='GET'>
+    <label for='q'>Color</label>
+    <input type='text' id='q' name='q' value='{{ q }}'>
+
+    <button type='submit'>Search</button>
+  </form>
+
+  <p dj-if='searched'>Found: {{ colors|join:", "|default:"nothing" }}. The query string was <code>{{ request.GET.urlencode }}</code>.</p>
+</ajax-form>

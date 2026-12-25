@@ -1,0 +1,49 @@
+<dj-extends parent='www/base.html' />
+
+<dj-block name='content'>
+  {% dj_angles_scripts %}
+
+  <p>
+    Demonstrate how <code>ajax-form</code> submits a form without reloading the page.
+  </p>
+
+  <p>
+    This page was loaded at <strong id='loaded'>{% now "H:i:s" %}</strong>. The time should not change when a form is submitted.
+  </p>
+
+
+  <!-- innerHTML -->
+  <h3>swap='innerHTML'</h3>
+
+  <p>
+    The response replaces what is inside of the <code>ajax-form</code> element, and the new form can be submitted again. The button that was clicked is sent with the form.
+  </p>
+
+  <ajax-form id='greeting' swap='innerHTML'>
+    <dj-include template='www/components/ajax-form-greeting.html' no-wrap />
+  </ajax-form>
+
+
+  <!-- GET -->
+  <h3>GET</h3>
+
+  <p>
+    The form is sent in the query string. The response replaces the whole <code>ajax-form</code> element, which is the default. Try <code>re</code>.
+  </p>
+
+  <div id='search'>
+    <dj-include template='www/components/ajax-form-search.html' no-wrap />
+  </div>
+
+
+  <!-- File upload -->
+  <h3>File upload</h3>
+
+  <p>
+    A form with <code>enctype='multipart/form-data'</code> can upload files.
+  </p>
+
+  <div id='upload'>
+    <dj-include template='www/components/ajax-form-upload.html' no-wrap />
+  </div>
+</dj-block>

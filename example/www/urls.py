@@ -1,10 +1,12 @@
 from django.urls import path, re_path
-
 from www import views
 
 app_name = "www"
 
 urlpatterns = [
     path("view_include", views.view_include, name="view_include"),
+    path("ajax-form/greeting", views.ajax_form_greeting, name="ajax_form_greeting"),
+    path("ajax-form/search", views.ajax_form_search, name="ajax_form_search"),
+    path("ajax-form/upload", views.ajax_form_upload, name="ajax_form_upload"),
     re_path(r".*", views.view),
 ]
