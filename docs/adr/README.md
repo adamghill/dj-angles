@@ -11,4 +11,4 @@ A mention of another ADR links to its file.
 
 | # | Decision | Status |
 |---|---|---|
-| 0001 | [Find tags once with a shared tokenizer, in Python](0001-shared-tokenizer.md) | Proposed |
+| 0001 | [Find tags once with a shared tokenizer, in Python](0001-shared-tokenizer.md) | Prototype |
