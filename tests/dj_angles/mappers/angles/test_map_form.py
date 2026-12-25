@@ -1,4 +1,7 @@
+import pytest
+
 from dj_angles.mappers.angles import map_form
+from dj_angles.replacers import convert_template
 from tests.dj_angles.tags import create_tag
 
 
@@ -63,10 +66,28 @@ def test_end():
 
 
 def test_end_ajax():
-    expected = "</ajax-form></form>"
+    expected = "</form></ajax-form>"
 
     tag = create_tag("</dj-form>")
     tag.start_tag = create_tag("<dj-form ajax>")
     actual = map_form(tag=tag)
 
     assert actual == expected
+
+
+@pytest.mark.parametrize("attributes", ["ajax", "ajax csrf swap='innerHTML' delay='100'"])
+def test_ajax_form_is_closed(attributes):
+    html = f"<dj-form action='/submit' {attributes}><input></dj-form><p>After</p>"
+
+    actual = convert_template(html)
+
+    assert actual.startswith("<ajax-form ")
+    assert actual.endswith("<input></form></ajax-form><p>After</p>")
+
+
+def test_form_after_an_ajax_form():
+    html = "<dj-form ajax></dj-form><dj-form action='/submit'></dj-form>"
+
+    actual = convert_template(html)
+
+    assert actual.endswith("</form></ajax-form><form action='/submit'></form>")

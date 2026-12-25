@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix `<dj-form ajax>` leaving out `</ajax-form>`, which could remove the content after the form when it was submitted.
+
 ## 0.28.0
 
 - **Breaking:** Remove support for Python 3.10 and for Django before 5.2.
