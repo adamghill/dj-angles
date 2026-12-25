@@ -46,7 +46,7 @@ tokenize(html) -> list of tags
   a tag that is never closed can't take exponentially long.
 - It stays in Python, without a dependency.
 
-The reason is correctness, and not speed: it is slower.
+The reason is correctness, and not speed.
 
 ## Consequences
 
@@ -55,17 +55,19 @@ The reason is correctness, and not speed: it is slower.
   attribute value was used as well.
 - **All templates in the repo have the same output**, and so do 30,000 generated ones, except for the fixes
   and for broken markup such as `<dj-</p>`, which is now left alone.
-- **It is slower**, once per process for each template with the cached loader:
+- **The speed is about the same**, once per process for each template with the cached loader. Finding all
+  tags takes longer than the regexes did, and skipping steps that can't change the template makes up for it:
 
-| | Before | After |
-|---|---|---|
-| `complex_angles.html`, 1 KB | 0.20 ms | 0.33 ms |
-| 50 times `complex_angles.html`, 55 KB | 9 ms | 15 ms |
-| HTML without `dj-`, 100 KB | 7 ms | 19 ms |
+| | Before | Tokenizer | And with skipped steps |
+|---|---|---|---|
+| `complex_angles.html`, 1 KB | 0.20 ms | 0.33 ms | 0.22 ms |
+| `simple_angles.html`, 0.5 KB | 0.06 ms | 0.12 ms | 0.05 ms |
+| 50 times `complex_angles.html`, 55 KB | 9 ms | 15 ms | 10 ms |
+| HTML without `dj-`, 100 KB | 7 ms | 19 ms | 2 ms |
 
-The tags are found again after each step that changes the template, and are cached otherwise. It could be
-done once by moving the positions of the tags after each step, but wrong positions would be a new kind of
-bug.
+The tags are found again after each step that changes the template, and are cached otherwise. Finding them
+only once was measured, and rejected: it saves at most 0.05 of the 0.22 ms, and needs the positions of the
+tags to be moved after each step. Wrong positions would be a new kind of bug.
 
 ## Alternatives considered
 
