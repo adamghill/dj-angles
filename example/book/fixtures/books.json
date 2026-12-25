@@ -1,0 +1,7 @@
+[
+  {"model": "book.book", "pk": 1, "fields": {"title": "Pride and Prejudice", "date_published": "1813-01-28", "type": 1}},
+  {"model": "book.book", "pk": 2, "fields": {"title": "Emma", "date_published": "1815-12-23", "type": 2}},
+  {"model": "book.book", "pk": 3, "fields": {"title": "Moby-Dick", "date_published": "1851-10-18", "type": 1}},
+  {"model": "book.author", "pk": 1, "fields": {"name": "Jane Austen", "books": [1, 2]}},
+  {"model": "book.author", "pk": 2, "fields": {"name": "Herman Melville", "books": [3]}}
+]

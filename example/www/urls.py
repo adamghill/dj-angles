@@ -11,5 +11,6 @@ urlpatterns = [
     path("attributes", views.attributes, name="attributes"),
     path("expressions", views.expressions, name="expressions"),
     path("forms", views.forms, name="forms"),
+    path("call-and-model", views.call_and_model, name="call_and_model"),
     re_path(r".*", views.view),
 ]

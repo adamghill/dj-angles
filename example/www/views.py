@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.decorators.http import require_GET, require_POST
 from www.forms import SignupForm
 
@@ -89,3 +90,15 @@ def forms(request):
             return redirect("www:forms")
 
     return render(request, "www/forms.html", {"form": ajax_form, "regular_form": regular_form})
+
+
+def call_and_model(request):
+    context = {
+        "slugify": slugify,
+        "add": lambda a, b: a + b,
+        "numbers": [2, 3],
+        "make_name": lambda first_name, last_name: f"{first_name} {last_name}",
+        "name": {"first_name": "Alice", "last_name": "Smith"},
+    }
+
+    return render(request, "www/call-and-model.html", context)

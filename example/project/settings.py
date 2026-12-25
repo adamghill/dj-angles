@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "www",
+    "book",
     "dj_angles",
     "django_bird",
     "django_components",
