@@ -65,10 +65,9 @@ class TagMap(UserDict):
             "dj_angles.mappers.thirdparty.map_viewcomponent",
         )
 
-        # Add compress if `django-compressor` is installed
-        self.add_module_mapper(
-            "compressor", "compress", "dj_angles.mappers.thirdparty.map_compress"
-        )
+        # Add compress if `django-compressor` or `dj-cinch` is installed: both use the same tag
+        for module in ("compressor", "dj_cinch"):
+            self.add_module_mapper(module, "compress", "dj_angles.mappers.thirdparty.map_compress")
 
         # Add partialdef if `django-template-partial` is installed or Django >= 6.0
         if is_module_available("template_partials") or django.VERSION >= (6, 0):

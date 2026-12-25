@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `dj-cinch` integration.
 - Fix `<dj-form ajax>` leaving out `</ajax-form>`, which could remove the content after the form when it was submitted.
 
 ## 0.28.0
