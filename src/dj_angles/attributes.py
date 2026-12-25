@@ -7,6 +7,31 @@ from dj_angles.tokenizer import yield_tokens
 VALID_ATTRIBUTE_TOKEN_COUNT = 2
 
 
+def _split_attributes(template_tag_args: str) -> list[str]:
+    """Split a string at the spaces between attributes, but not around a `=`, e.g. `a = 'b'`."""
+
+    parts: list[str] = []
+
+    for part in yield_tokens(template_tag_args, " ", handle_django=True):
+        part = part.strip()  # noqa: PLW2901
+
+        if not part:
+            continue
+
+        if parts and "{%" not in parts[-1]:
+            # A `=` at the end of a value, e.g. `href=/a?b=`, doesn't continue
+            is_before_value = parts[-1].find("=") == len(parts[-1]) - 1
+            is_after_key = part.startswith("=") and "=" not in parts[-1]
+
+            if is_before_value or is_after_key:
+                parts[-1] += part
+                continue
+
+        parts.append(part)
+
+    return parts
+
+
 class Attribute:
     """Encapsulates an attribute in an element. Attributes are a key-value pair, but the value can be
     `None`.
@@ -37,19 +62,16 @@ class Attribute:
 
         tokens = tuple(yield_tokens(attribute, "=", handle_django=True))
 
-        if len(tokens) > VALID_ATTRIBUTE_TOKEN_COUNT and "{%" in attribute:
-            # For example `a='1'{% if b %}c='2'{% endif %}`
-            tokens = (tokens[0], attribute[len(tokens[0]) + 1 :])
-
         if not tokens:
             raise Exception("Invalid attribute")
-        elif len(tokens) > VALID_ATTRIBUTE_TOKEN_COUNT:
+        elif len(tokens) > VALID_ATTRIBUTE_TOKEN_COUNT and "{%" not in attribute:
             raise AssertionError(f"Invalid number of tokens in attribute: '{attribute}'")
 
         self.key = tokens[0]
 
         if len(tokens) > 1:
-            self.value = tokens[1]
+            # Everything after the first `=`, e.g. for `a='1'{% if b %}c='2'{% endif %}`
+            self.value = attribute[len(self.key) + 1 :]
             self.has_value = True
 
     def __str__(self):
@@ -81,12 +103,7 @@ class Attributes(Sequence):
         # isn't a duplicate
         has_django_tag = "{%" in self.template_tag_args
 
-        for arg in yield_tokens(self.template_tag_args, " ", handle_django=True):
-            arg = arg.strip()  # noqa: PLW2901
-
-            if not arg:
-                continue
-
+        for arg in _split_attributes(self.template_tag_args):
             attribute = Attribute(arg)
 
             if attribute.key not in self._attributes:
