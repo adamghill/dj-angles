@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from example.www import views
+from www import views
 
 app_name = "www"
 
