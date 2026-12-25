@@ -8,6 +8,7 @@ it. It also has template tags (`call`, `model`, `view`, `template`) that work wi
 
 Follows [django-lib-conventions](https://github.com/adamghill/django-lib-conventions)
 (`../django-lib-conventions/docs/conventions.md`), and not dj-bebop's layer for drop-in libraries.
+Decisions are in `docs/adr/`.
 What's different here:
 
 - Speed is not a goal. `just bench` is there to compare changes, and nothing checks the result. A
