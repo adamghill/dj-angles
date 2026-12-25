@@ -1,0 +1,48 @@
+<dj-extends parent='www/base.html' />
+
+<dj-block name='content'>
+  <p>
+    Demonstrate how <code>or</code> and <code>if</code> work inside of a variable.
+  </p>
+
+  <form method='GET'>
+    <label for='name'>Name</label>
+    <input type='text' id='name' name='name' value='{{ name }}'>
+
+    <button type='submit'>Update</button>
+  </form>
+
+
+  <!-- or -->
+  <h3>or</h3>
+
+  <p>
+    The second value is used when the first is empty.
+  </p>
+
+  <pre>{% verbatim %}{{ name or 'stranger' }}{% endverbatim %}</pre>
+
+  <p>Hello, {{ name or 'stranger' }}!</p>
+
+
+  <!-- if -->
+  <h3>if</h3>
+
+  <pre>{% verbatim %}{{ name|upper if name else 'There is no name.' }}{% endverbatim %}</pre>
+
+  <p>{{ name|upper if name else 'There is no name.' }}</p>
+
+
+  <!-- dateformat -->
+  <h3>dateformat</h3>
+
+  <p>
+    This filter formats a date with the format strings from Python's <code>strftime</code>.
+  </p>
+
+  <pre>{% verbatim %}{{ now|dateformat:"%Y-%m-%d" }}
+{{ now|dateformat:"%A, %B %d" }}{% endverbatim %}</pre>
+
+  <p>{{ now|dateformat:"%Y-%m-%d" }}</p>
+  <p>{{ now|dateformat:"%A, %B %d" }}</p>
+</dj-block>

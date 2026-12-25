@@ -61,6 +61,11 @@ def _find_conditional_elements(html: str, prefix: str) -> list[ConditionalElemen
         else:
             continue
 
+        base = Element.from_match(html, match, attr_type)
+
+        if base is None:
+            continue
+
         condition = (
             match.group("double_quote")
             or match.group("single_quote")
@@ -72,7 +77,6 @@ def _find_conditional_elements(html: str, prefix: str) -> list[ConditionalElemen
             attr_name = match.group(1)
             raise AssertionError(f"{attr_name} attribute value must be quoted")
 
-        base = Element.from_match(html, match, attr_type)
         elements.append(
             ConditionalElement(
                 tag_name=base.tag_name,

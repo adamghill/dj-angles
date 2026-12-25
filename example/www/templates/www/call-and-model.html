@@ -1,0 +1,81 @@
+<dj-extends parent='www/base.html' />
+
+<dj-block name='content'>
+  <p>
+    Demonstrate how to call functions and query models from a template.
+  </p>
+
+
+  <!-- call -->
+  <h3>call</h3>
+
+  <p>
+    The function has to be in the context. This page's view adds <code>slugify</code>, <code>add</code>, and <code>make_name</code>.
+  </p>
+
+  <pre>&lt;dj-call code="slugify('Hello Goodbye')" /&gt;</pre>
+
+  <p><dj-call code="slugify('Hello Goodbye')" /></p>
+
+
+  <!-- as -->
+  <h4>Save the result</h4>
+
+  <p>
+    Use <code>as</code> to store the result in a variable.
+  </p>
+
+  <pre>{% verbatim %}&lt;dj-call code="add(2, 3)" as="total" /&gt;
+The total is {{ total }}.{% endverbatim %}</pre>
+
+  <dj-call code="add(2, 3)" as="total" />
+  <p>The total is {{ total }}.</p>
+
+
+  <!-- unpacking -->
+  <h4>Unpack arguments</h4>
+
+  <p>
+    <code>numbers</code> is <code>{{ numbers }}</code> and <code>name</code> is <code>{{ name }}</code>.
+  </p>
+
+  <pre>{% verbatim %}{% call add(*numbers) %}
+{% call make_name(**name) %}{% endverbatim %}</pre>
+
+  <p>{% call add(*numbers) %}</p>
+  <p>{% call make_name(**name) %}</p>
+
+
+  <!-- model -->
+  <h3>model</h3>
+
+  <p>
+    All models are available without adding them to the context.
+  </p>
+
+  <pre>{% verbatim %}&lt;dj-model code="Book.objects.order_by('title')" as="books" /&gt;
+
+&lt;ul&gt;
+  &lt;li dj-for="book in books"&gt;{{ book.title }} ({{ book.date_published|date:"Y" }})&lt;/li&gt;
+  &lt;li dj-empty&gt;There are no books.&lt;/li&gt;
+&lt;/ul&gt;{% endverbatim %}</pre>
+
+  <dj-model code="Book.objects.order_by('title')" as="books" />
+
+  <ul>
+    <li dj-for="book in books">{{ book.title }} ({{ book.date_published|date:"Y" }})</li>
+    <li dj-empty>There are no books. Run <code>just serve</code> to add them.</li>
+  </ul>
+
+
+  <!-- filter -->
+  <h4>Filter and count</h4>
+
+  <pre>{% verbatim %}{% model Book.objects.filter(author__name='Jane Austen').count() %}
+{% model Book.objects.filter(date_published__gte='1815-01-01').order_by('title') as later_books %}{% endverbatim %}</pre>
+
+  <p>Books by Jane Austen: {% model Book.objects.filter(author__name='Jane Austen').count() %}</p>
+
+  {% model Book.objects.filter(date_published__gte='1815-01-01').order_by('title') as later_books %}
+  <p>Published since 1815: {{ later_books|join:", " }}</p>
+</dj-block>

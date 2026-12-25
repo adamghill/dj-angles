@@ -58,6 +58,7 @@ dev = [
     "django-bird>=0.14",
     "django-components",
     "django-compressor",
+    "dj-cinch",
     "django-template-partials",
     "django-viewcomponent",
     "typing_extensions>=4; python_version < '3.12'",  # django-bird needs it, but doesn't declare it
@@ -91,6 +92,9 @@ viewcomponent = [
 ]
 compressor = [
   "django-compressor >= 0",
+]
+cinch = [
+  "dj-cinch >= 0",
 ]
 
 [tool.hatch.build.targets.wheel]

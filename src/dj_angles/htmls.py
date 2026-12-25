@@ -11,9 +11,31 @@ import html
 # attribute value doesn't end the tag. A quote that is never closed is treated like any other character.
 TAG_CONTENT_REGEX = r"""(?:[^>"']|"[^"]*"|'[^']*'|"(?![^"]*")|'(?![^']*'))"""
 
-# A tag from its `<` up to a position inside of it. It doesn't match if the tag has already ended, or if
-# the position is inside of a quoted attribute value.
-OPEN_TAG_REGEX = r"""<(?:[^>"']|"[^"]*"|'[^']*')*"""
+# A Django tag or variable. Django doesn't allow a newline inside of them.
+_DJANGO_REGEX = r"""\{%.*?%\}|\{\{.*?\}\}"""
+
+_DOUBLE_QUOTED_REGEX = rf""""(?:{_DJANGO_REGEX}|[^"])*+\""""
+_SINGLE_QUOTED_REGEX = rf"""'(?:{_DJANGO_REGEX}|[^'])*+'"""
+
+_BALANCED_REGEX = (
+    rf"{_DJANGO_REGEX}"
+    rf"|=\s*+(?:{_DOUBLE_QUOTED_REGEX}|{_SINGLE_QUOTED_REGEX}|(?![\"']))"
+    rf"|(?<=\s)(?:{_DOUBLE_QUOTED_REGEX}|{_SINGLE_QUOTED_REGEX})"
+)
+
+# The inside of an HTML tag that can also contain Django tags, up to the `>` that ends it. A `>` in a
+# Django tag, e.g. `{% if a > b %}`, or in a quoted value doesn't end the tag. A quote starts a value
+# after a `=` or a space, so it doesn't in `title=it's`. After a `=` it has to be closed.
+#
+# The `*+` never tries another way to match the same text, which would take exponentially long.
+TAG_WITH_DJANGO_CONTENT_REGEX = rf"(?:{_BALANCED_REGEX}|[^>=])*+"
+
+# A tag from its `<` up to a position inside of it. It doesn't match if the tag has already ended, if
+# the position is inside of a quoted attribute value, or for a comment.
+OPEN_TAG_REGEX = rf"<(?![\s!=])(?:{_BALANCED_REGEX}|[^>=\"'])*+"
+
+# The same, but a quote can be on its own, e.g. `title=it's` or `class="a""`.
+OPEN_TAG_WITH_STRAY_QUOTE_REGEX = rf"<(?![\s!=]){TAG_WITH_DJANGO_CONTENT_REGEX}"
 
 # List of void elements from: https://www.thoughtco.com/html-singleton-tags-3468620
 VOID_ELEMENTS = {

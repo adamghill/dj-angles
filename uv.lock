@@ -203,6 +203,9 @@ dependencies = [
 bird = [
     { name = "django-bird" },
 ]
+cinch = [
+    { name = "dj-cinch" },
+]
 components = [
     { name = "django-components" },
 ]
@@ -218,6 +221,7 @@ viewcomponent = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "dj-cinch" },
     { name = "django-bird" },
     { name = "django-components" },
     { name = "django-compressor" },
@@ -249,6 +253,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
+    { name = "dj-cinch", marker = "extra == 'cinch'", specifier = ">=0" },
     { name = "django", specifier = ">=5.2" },
     { name = "django-bird", marker = "extra == 'bird'", specifier = ">=0.14" },
     { name = "django-components", marker = "extra == 'components'", specifier = ">=0" },
@@ -256,10 +261,11 @@ requires-dist = [
     { name = "django-template-partials", marker = "extra == 'template-partials'", specifier = ">=0" },
     { name = "django-viewcomponent", marker = "extra == 'viewcomponent'", specifier = ">=0" },
 ]
-provides-extras = ["bird", "template-partials", "components", "viewcomponent", "compressor"]
+provides-extras = ["bird", "template-partials", "components", "viewcomponent", "compressor", "cinch"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "dj-cinch" },
     { name = "django-bird", specifier = ">=0.14" },
     { name = "django-components" },
     { name = "django-compressor" },
@@ -288,6 +294,18 @@ docs = [
     { name = "sphinx-design", specifier = ">=0" },
     { name = "sphinx-inline-tabs", specifier = ">=0" },
     { name = "toml" },
+]
+
+[[package]]
+name = "dj-cinch"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ab/c3/09e6e8b8ff66b25f86499199a0b309cc3441635fd64d26b58078d8e4ca0d/dj_cinch-0.1.0.tar.gz", hash = "sha256:3e8001360944f1f96bbe859f6482b91f836899dbaa020d27582f71fd36e99c50", size = 83014, upload-time = "2026-12-25T00:15:04.75Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/76/d8/ed63e3668be5e52dededdb6b3f763c2da884c8d7fad33e39bcd21e09c26d/dj_cinch-0.1.0-py3-none-any.whl", hash = "sha256:03c18b23ba26d2e0fec986a626fccd11c32a03e1806c5bbc77efea32992c763b", size = 55375, upload-time = "2026-12-25T00:15:03.446Z" },
 ]
 
 [[package]]
