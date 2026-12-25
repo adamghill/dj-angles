@@ -1,0 +1,66 @@
+<dj-extends parent='www/base.html' />
+
+<dj-block name='content'>
+  {% dj_angles_scripts %}
+
+  <p>
+    Demonstrate how <code>dj-form</code> works with and without AJAX. Both forms are sent to the same view.
+  </p>
+
+  <p>
+    This page was loaded at <strong id='loaded'>{% now "H:i:s" %}</strong>. The time should only change when the regular form is submitted.
+  </p>
+
+  <p>
+    The middleware adds <code>request.is_post</code> and <code>request.is_ajax</code>, so the view knows what to return.
+  </p>
+
+  <pre>def forms(request):
+    if request.is_post and request.is_ajax:
+        # validate, and return only the form
+        return render(request, "www/components/forms-ajax.html", ...)
+
+    if request.is_post:
+        # validate, and redirect if the form is valid
+        return redirect("www:forms")
+
+    return render(request, "www/forms.html", ...)</pre>
+
+
+  <!-- AJAX -->
+  <h3>With AJAX</h3>
+
+  <p>
+    The response replaces the form. Submit it with a missing name or an invalid email to see the errors.
+  </p>
+
+  <pre>&lt;dj-form action='/forms' method='POST' ajax csrf&gt;
+  ...
+&lt;/dj-form&gt;</pre>
+
+  <div id='ajax'>
+    <dj-include template='www/components/forms-ajax.html' no-wrap />
+  </div>
+
+
+  <!-- Regular -->
+  <h3>Without AJAX</h3>
+
+  <p>
+    The page is loaded again. The view redirects after a valid form, so reloading the page does not submit it twice.
+  </p>
+
+  <pre>&lt;dj-form action='/forms' method='POST' csrf&gt;
+  ...
+&lt;/dj-form&gt;</pre>
+
+  <div id='regular'>
+    <dj-form action='/forms' method='POST' csrf novalidate>
+      {{ regular_form.as_p }}
+
+      <button type='submit'>Sign up</button>
+    </dj-form>
+
+    <p dj-for='message in messages'>{{ message }}</p>
+  </div>
+</dj-block>

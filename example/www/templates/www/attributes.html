@@ -1,0 +1,74 @@
+<dj-extends parent='www/base.html' />
+
+<dj-block name='content'>
+  <p>
+    Demonstrate how <code>dj-if</code>, <code>dj-for</code>, and <code>dj-value</code> work on regular HTML elements.
+  </p>
+
+  <p>
+    Change <code>count</code> to see the examples change:
+    <a href='?count=0'>0</a>,
+    <a href='?count=1'>1</a>,
+    <a href='?count=2'>2</a>,
+    <a href='?count=6'>6</a>.
+    It is <strong dj-value='count'></strong> now.
+  </p>
+
+
+  <!-- if -->
+  <h3>{% verbatim %}dj-if, dj-elif, and dj-else{% endverbatim %}</h3>
+
+  <pre>{% verbatim %}&lt;p dj-if="count == 0"&gt;There are no colors.&lt;/p&gt;
+&lt;p dj-elif="count == 1"&gt;There is one color.&lt;/p&gt;
+&lt;p dj-else&gt;There are many colors.&lt;/p&gt;{% endverbatim %}</pre>
+
+  <p dj-if="count == 0">There are no colors.</p>
+  <p dj-elif="count == 1">There is one color.</p>
+  <p dj-else>There are many colors.</p>
+
+
+  <!-- for -->
+  <h3>{% verbatim %}dj-for and dj-empty{% endverbatim %}</h3>
+
+  <p>
+    The element with <code>dj-empty</code> is used when there is nothing to loop over.
+  </p>
+
+  <pre>{% verbatim %}&lt;ul&gt;
+  &lt;li dj-for="color in colors"&gt;{{ forloop.counter }}: {{ color }}&lt;/li&gt;
+  &lt;li dj-empty&gt;No colors.&lt;/li&gt;
+&lt;/ul&gt;{% endverbatim %}</pre>
+
+  <ul>
+    <li dj-for="color in colors">{{ forloop.counter }}: {{ color }}</li>
+    <li dj-empty>No colors.</li>
+  </ul>
+
+
+  <!-- nested for -->
+  <h3>{% verbatim %}Nested dj-for{% endverbatim %}</h3>
+
+  <pre>{% verbatim %}&lt;table&gt;
+  &lt;tr dj-for="row in rows"&gt;
+    &lt;td dj-for="cell in row"&gt;{{ cell }}&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;{% endverbatim %}</pre>
+
+  <table>
+    <tr dj-for="row in rows">
+      <td dj-for="cell in row">{{ cell }}</td>
+    </tr>
+  </table>
+
+
+  <!-- value -->
+  <h3>{% verbatim %}dj-value{% endverbatim %}</h3>
+
+  <p>
+    The value replaces what is inside of the element. It can use filters, and be combined with <code>dj-if</code>.
+  </p>
+
+  <pre>{% verbatim %}&lt;p dj-if="colors" dj-value="colors|join:', '|title"&gt;&lt;/p&gt;{% endverbatim %}</pre>
+
+  <p dj-if="colors" dj-value="colors|join:', '|title"></p>
+</dj-block>

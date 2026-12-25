@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "www",
+    "book",
     "dj_angles",
     "django_bird",
     "django_components",
@@ -33,6 +34,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "dj_angles.middleware.RequestMethodMiddleware",
+    "dj_angles.middleware.RequestAJAXMiddleware",
 ]
 
 ROOT_URLCONF = "project.urls"

@@ -49,8 +49,10 @@ check: lint type test test-js
 build:
     rm -rf dist && uv build
 
-# Run the example project
+# Run the example project, with its database and example books
 serve:
+    uv run --package example python example/manage.py migrate
+    uv run --package example python example/manage.py loaddata books
     uv run --package example python example/manage.py runserver 0:8789
 
 # Build the documentation site in the same way as Read the Docs
