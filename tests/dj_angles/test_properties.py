@@ -13,12 +13,18 @@ from hypothesis import HealthCheck, given
 from hypothesis import settings as hypothesis_settings
 from hypothesis import strategies as st
 
-from dj_angles.exceptions import InvalidAttributeError, InvalidEndTagError, MissingAttributeError
+from dj_angles.exceptions import (
+    DuplicateAttributeError,
+    InvalidAttributeError,
+    InvalidEndTagError,
+    MissingAttributeError,
+)
 from dj_angles.replacers import convert_template
 
 # What a template with a mistake in it is allowed to raise
 TEMPLATE_ERRORS = (
     AssertionError,
+    DuplicateAttributeError,
     InvalidAttributeError,
     InvalidEndTagError,
     MissingAttributeError,
