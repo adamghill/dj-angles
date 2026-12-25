@@ -11,6 +11,11 @@ from dj_angles.replacers import convert_template
         ("a<b <dj-csrf />", "a<b {% csrf_token %}"),
         ("<dj-form title='<dj-csrf />'>x</dj-form>", "<form title='<dj-csrf />'>x</form>"),
         ("<dj-csrf</p>", "<dj-csrf</p>"),
+        # Without a name
+        ("<dj-->", "<dj-->"),
+        ("<dj-!>", "<dj-!>"),
+        ("<dj-_ 'a' />", "<dj-_ 'a' />"),
+        ("<dj--></dj-->", "<dj--></dj-->"),
     ],
 )
 def test_tag_in_other_markup(html, expected):
