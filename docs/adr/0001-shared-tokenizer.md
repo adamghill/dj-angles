@@ -15,7 +15,8 @@ Every step of `convert_template` finds tags in its own way, so they disagree abo
 | `slots.py` | a list of all tags, `_get_html_tags` | ends the tag | skipped |
 | `tags.py` | `get_tag_regex` | ends the tag | converted |
 
-That causes bugs which have to be fixed once for each step. These are still there after #34:
+That causes bugs which have to be fixed once for each step. These were still there after #34, and
+[#39](https://github.com/adamghill/dj-angles/pull/39) fixes them by using the regex from #34 for all steps:
 
 ```text
 <dj-form {% if n > 1 %}class='a'{% endif %}>
@@ -46,7 +47,8 @@ tokenize(html) -> list of tags
   a tag that is never closed can't take exponentially long.
 - It stays in Python, without a dependency.
 
-The reason is correctness, and not speed: the prototype is slower.
+The reason is correctness, and not speed: the prototype is slower. After #39 no known bug needs it, so it
+can wait until another one is found.
 
 ## What the prototype showed
 
