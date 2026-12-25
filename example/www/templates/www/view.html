@@ -1,19 +1,50 @@
 <dj-extends parent='www/base.html' />
 
 <dj-block name='content'>
-  <h3>view</h3>
+  <p>
+    Demonstrate how <code>view</code> renders another view inside of a page.
+  </p>
 
-  <pre>
+  <h3>www.views.view_include</h3>
 
-  </pre>
+  <pre>def view_include(request):
+    return render(request, "www/view-include.html")</pre>
+
+
+  <!-- import path -->
+  <h4>Import path</h4>
+
+  <pre>&lt;dj-view name='www.views.view_include' /&gt;</pre>
 
   <dj-view name='www.views.view_include' />
-  <dj-view name='www.views.view_include' as='view_include' />
 
-  {{view_include|safe}}
 
-  {% view 'www.views.view_include' %}
+  <!-- url name -->
+  <h4>URL name</h4>
+
+  <pre>&lt;dj-view name='www:view_include' /&gt;</pre>
 
   <dj-view name='www:view_include' />
 
-</dj-block name='content'>
+
+  <!-- template tag -->
+  <h4>Template tag</h4>
+
+  <pre>{% verbatim %}{% view 'www.views.view_include' %}{% endverbatim %}</pre>
+
+  {% view 'www.views.view_include' %}
+
+
+  <!-- as -->
+  <h4>Save the result</h4>
+
+  <p>
+    Use <code>as</code> to store the HTML in a variable.
+  </p>
+
+  <pre>{% verbatim %}&lt;dj-view name='www.views.view_include' as='saved_view' /&gt;
+{{ saved_view|safe }}{% endverbatim %}</pre>
+
+  <dj-view name='www.views.view_include' as='saved_view' />
+  {{ saved_view|safe }}
+</dj-block>
