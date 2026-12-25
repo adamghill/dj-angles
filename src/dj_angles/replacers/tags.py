@@ -1,14 +1,14 @@
 import logging
-import re
 from collections import deque
 
 from django.template import Context, Origin, Template, TemplateDoesNotExist, TemplateSyntaxError
 
 from dj_angles.caseconverter import kebabify
 from dj_angles.exceptions import InvalidEndTagError
+from dj_angles.html_tags import HtmlTag, find_end_index, get_html_tags
 from dj_angles.mappers.mapper import get_tag_map
 from dj_angles.replacers.objects import AtomicEdit, apply_edits
-from dj_angles.settings import get_setting, get_tag_regex
+from dj_angles.settings import get_setting, get_tag_prefix_pattern
 from dj_angles.strings import replace_newlines
 from dj_angles.tags import Tag
 
@@ -32,37 +32,26 @@ def _validate_template(html: str, origin: Origin | None = None) -> None:
         logger.debug("Could not check the content of an error boundary", exc_info=True)
 
 
-def _find_closing_tag(
-    html: str, tag_regex: re.Pattern, tag_name: str, position: int
-) -> re.Match | None:
-    """Find the end tag for a start tag, skipping over nested tags with the same name.
+def _get_angles_tags(html: str) -> list[tuple[HtmlTag, str]]:
+    """Get the tags that start with the prefix, e.g. `dj-`, and their names without it.
 
-    Args:
-        html: Template HTML.
-        tag_regex: The compiled regex for tags.
-        tag_name: The name of the start tag.
-        position: The position just after the start tag.
+    A tag inside of another one, e.g. in an attribute value, is a part of the outer one.
     """
 
-    def normalize(name: str) -> str:
-        return kebabify(name.removesuffix("!"), strip_punctuation=False).lower()
+    prefix = get_tag_prefix_pattern()
+    tags = []
+    end = 0
 
-    tag_name = normalize(tag_name)
-    depth = 1
+    for html_tag in get_html_tags(html):
+        if html_tag.start >= end and (name := html_tag.get_name_after(prefix)):
+            tags.append((html_tag, name))
+            end = html_tag.end
 
-    for match in tag_regex.finditer(html, position):
-        if normalize(match.group("tag_name")) != tag_name:
-            continue
+    return tags
 
-        if match.group(0).startswith("</"):
-            depth -= 1
-        elif not match.group(0).endswith("/>"):
-            depth += 1
 
-        if depth == 0:
-            return match
-
-    return None
+def _normalize_name(name: str) -> str:
+    return kebabify(name.removesuffix("!"), strip_punctuation=False).lower()
 
 
 def replace_tags(
@@ -80,33 +69,27 @@ def replace_tags(
     """
 
     edits: list[AtomicEdit] = []
-    tag_regex = get_tag_regex()
+    angles_tags = _get_angles_tags(html)
+    html_tags = [html_tag for html_tag, _ in angles_tags]
     tag_queue: deque = deque()
     tag_map = get_tag_map()
 
     slots_enabled = get_setting("slots_enabled", default=False)
 
-    matches_to_skip = 0
+    skip_until = 0
 
-    for match in re.finditer(tag_regex, html):
-        if matches_to_skip > 0:
-            matches_to_skip -= 1
+    for index, (html_tag, tag_name) in enumerate(angles_tags):
+        if index < skip_until:
             continue
-
-        tag_html = html[match.start() : match.end()].strip()
-        tag_name = match.group("tag_name").strip()
-
-        template_tag_args = match.group("template_tag_args").strip()
-        template_tag_args = replace_newlines(template_tag_args, " ")
 
         if not tag_map.is_mapped(tag_name):
             continue
 
         tag = Tag(
             tag_map=tag_map,
-            html=tag_html,
+            html=html_tag.source,
             tag_name=tag_name,
-            template_tag_args=template_tag_args,
+            template_tag_args=replace_newlines(html_tag.attributes.strip(), " "),
             tag_queue=tag_queue,
         )
 
@@ -119,20 +102,20 @@ def replace_tags(
             elif not tag.is_self_closing:
                 tag_queue.append(tag)
 
-        closing_match = None
+        end_index = None
 
         has_content = tag.is_error_boundary or (slots_enabled and tag.is_include)
 
         if has_content and not tag.is_self_closing and not tag.is_end:
-            closing_match = _find_closing_tag(html, tag_regex, tag.tag_name, match.end())
+            end_index = find_end_index(html_tags, index, normalize=_normalize_name)
 
-        if closing_match and (inner_html := html[match.end() : closing_match.start()].strip()):
+        if end_index is not None and (
+            inner_html := html[html_tag.end : html_tags[end_index].start].strip()
+        ):
             if tag.is_error_boundary:
                 if get_setting(key_path="error_boundaries", setting_name="enabled", default=True):
                     # The inner tags are replaced here instead of by this loop
-                    matches_to_skip = len(
-                        tag_regex.findall(html, match.end(), closing_match.start())
-                    )
+                    skip_until = end_index
 
                     try:
                         content = replace_tags(
@@ -145,7 +128,7 @@ def replace_tags(
                         content = tag.get_error_html(e)
 
                     # Keep the whitespace around the content
-                    inner_start = html.index(inner_html, match.end())
+                    inner_start = html.index(inner_html, html_tag.end)
                     edits.append(
                         AtomicEdit(
                             position=inner_start,
@@ -168,10 +151,10 @@ def replace_tags(
 
         edits.append(
             AtomicEdit(
-                position=match.start(),
+                position=html_tag.start,
                 content=django_template_tag,
                 is_insert=False,
-                end_position=match.end(),
+                end_position=html_tag.end,
             )
         )
 

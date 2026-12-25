@@ -1,39 +1,24 @@
 import re
+from bisect import bisect_right
 from dataclasses import dataclass
 from typing import Optional
 
-from dj_angles.htmls import (
-    OPEN_TAG_REGEX,
-    OPEN_TAG_WITH_STRAY_QUOTE_REGEX,
-    TAG_WITH_DJANGO_CONTENT_REGEX,
-    VOID_ELEMENTS,
-)
+from dj_angles.html_tags import find_end_index, get_html_tags
 from dj_angles.replacers.objects import AtomicEdit
 
-_TAG_END_PATTERN = re.compile(rf"{TAG_WITH_DJANGO_CONTENT_REGEX}>")
-"""From inside a tag to just after the `>` that ends it."""
 
-# In order: `<c` is only the start of a tag in `<p title="b <c" dj-if="a">` if a quote can be on its own
-_OPEN_TAG_PATTERNS = (
-    re.compile(OPEN_TAG_REGEX),
-    re.compile(OPEN_TAG_WITH_STRAY_QUOTE_REGEX),
-)
-
-
-def _find_tag_start(html: str, position: int) -> int | None:
-    """Find the `<` of the tag that `position` is inside of, ignoring any `<` in an attribute value.
+def _find_tag_index(html: str, position: int) -> int | None:
+    """Find the index of the tag that has an attribute at `position`.
 
     Returns `None` if the position is in text or in an attribute value.
     """
 
-    for pattern in _OPEN_TAG_PATTERNS:
-        tag_start = html.rfind("<", 0, position)
+    tags = get_html_tags(html)
 
-        while tag_start != -1:
-            if pattern.fullmatch(html, tag_start, position):
-                return tag_start
-
-            tag_start = html.rfind("<", 0, tag_start)
+    # The closest tag, because a tag can be in an attribute value of another one
+    for index in range(bisect_right(tags, position, key=lambda tag: tag.start) - 1, -1, -1):
+        if tags[index].has_attribute_at(position):
+            return index
 
     return None
 
@@ -76,28 +61,21 @@ class Element:
         Returns `None` if the match is not an attribute, e.g. it is in text.
         """
 
-        tag_start = _find_tag_start(html, match.start())
+        index = _find_tag_index(html, match.start())
 
-        if tag_start is None:
+        if index is None:
             return None
 
-        tag_end_match = _TAG_END_PATTERN.match(html, match.end())
-        tag_end = tag_end_match.end() if tag_end_match else html.find(">", match.end()) + 1
-        full_end = cls._find_end(html, tag_start, tag_end)
-
-        original_tag = html[tag_start:tag_end]
-        original_full = html[tag_start:full_end]
-
-        tag_match = re.match(r"</?(\w+)", original_tag)
-        tag_name = tag_match.group(1) if tag_match else ""
+        tag = get_html_tags(html)[index]
+        full_end = cls._find_end(html, index)
 
         return cls(
-            tag_name=tag_name,
-            tag_start=tag_start,
-            tag_end=tag_end,
+            tag_name=tag.name,
+            tag_start=tag.start,
+            tag_end=tag.end,
             full_end=full_end,
-            original_tag=original_tag,
-            original_full=original_full,
+            original_tag=tag.source,
+            original_full=html[tag.start : full_end],
             attr_match=match,
             type=attr_type,
         )
@@ -125,7 +103,9 @@ class Element:
 
     def closing_tag(self) -> str:
         """Return the existing closing tag or generate one."""
-        matches = list(re.finditer(rf"</{self.tag_name}\s*>", self.original_full, re.IGNORECASE))
+        matches = list(
+            re.finditer(rf"</{re.escape(self.tag_name)}\s*>", self.original_full, re.IGNORECASE)
+        )
         return matches[-1].group(0) if matches else f"</{self.tag_name}>"
 
     def make_edit(self, content: str, *, replace: bool = False) -> AtomicEdit:
@@ -137,41 +117,26 @@ class Element:
         return AtomicEdit(position=self.tag_start, content=content)
 
     @staticmethod
-    def _find_end(html: str, tag_start: int, tag_end: int) -> int:
+    def _find_end(html: str, index: int) -> int:
         """Find the position just after the element's closing tag."""
 
-        tag_html = html[tag_start:tag_end]
-        tag_match = re.match(r"<(\w+)", tag_html)
+        tags = get_html_tags(html)
+        tag = tags[index]
 
-        if not tag_match:
-            return tag_end
+        if tag.is_end:
+            return tag.end
 
-        tag_name = tag_match.group(1)
+        end_index = find_end_index(tags, index)
 
-        if tag_html.rstrip().endswith("/>"):
-            return tag_end
+        if end_index is None:
+            # Never closed, so use the last tag with the same name, e.g. for `<p>a<p>b</p>`
+            end_index = max(
+                i
+                for i in range(index, len(tags))
+                if tags[i].region == tag.region and tags[i].name.lower() == tag.name.lower()
+            )
 
-        if tag_name.lower() in VOID_ELEMENTS:
-            return tag_end
-
-        depth = 1
-        pos = tag_end
-        pattern = re.compile(rf"<(/)?{tag_name}(?:\s[^>]*)?\s*/?>", re.IGNORECASE)
-
-        while depth > 0 and pos < len(html):
-            m = pattern.search(html, pos)
-
-            if not m:
-                break
-
-            if m.group(1):
-                depth -= 1
-            elif not m.group(0).endswith("/>"):
-                depth += 1
-
-            pos = m.end()
-
-        return pos
+        return tags[end_index].end
 
 
 @dataclass
