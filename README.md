@@ -25,6 +25,7 @@
 
 - Support for Django 6.0 [template partials](https://docs.djangoproject.com/en/stable/ref/templates/language/#template-partials)
 - [django-compressor](https://django-compressor.readthedocs.io)
+- [dj-cinch](https://github.com/adamghill/dj-cinch)
 - [django-components](https://django-components.github.io/django-components/)
 - [django-viewcomponent](https://github.com/rails-inspire-django/django-viewcomponent)
 - [django-bird](https://django-bird.readthedocs.io)
@@ -97,7 +98,7 @@
 ```
 
 ```html
-<!-- django-compressor.html -->
+<!-- django-compressor or dj-cinch -->
 <dj-compress css> <!-- {% compress css %} -->
   <style>.critical { color: red; }</style>
 </dj-compress> <!-- {% endcompress %} -->

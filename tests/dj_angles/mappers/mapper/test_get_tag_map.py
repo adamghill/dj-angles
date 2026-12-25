@@ -1,6 +1,9 @@
 from unittest.mock import patch
 
+import pytest
+
 from dj_angles.mappers.mapper import TagMap, get_tag_map
+from dj_angles.mappers.thirdparty import map_compress
 
 
 def test_default():
@@ -50,3 +53,16 @@ def test_django_old_version_disables_partial():
     ):
         tag_map = TagMap()
         assert "partial" not in tag_map
+
+
+@pytest.mark.parametrize("module", ["compressor", "dj_cinch"])
+def test_compress_with_either_library(module):
+    with patch(
+        "dj_angles.mappers.mapper.is_module_available", side_effect=lambda name: name == module
+    ):
+        assert TagMap()["compress"] is map_compress
+
+
+def test_no_compress_without_a_library():
+    with patch("dj_angles.mappers.mapper.is_module_available", return_value=False):
+        assert "compress" not in TagMap()

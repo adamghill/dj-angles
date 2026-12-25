@@ -71,6 +71,7 @@ middlewares/request-ajax
 :hidden:
 
 integrations/django-compressor
+integrations/dj-cinch
 integrations/django-components
 integrations/django-template-partials
 integrations/django-viewcomponent

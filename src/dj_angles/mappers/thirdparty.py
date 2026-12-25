@@ -111,7 +111,7 @@ def map_viewcomponent(tag: "Tag") -> str:
 
 
 def map_compress(tag: "Tag") -> str:
-    """Map `dj-angles` tags to `django-compressor` syntax.
+    """Map `dj-angles` tags to `django-compressor` and `dj-cinch` syntax.
 
     Syntax: {% compress <js/css> [<file/inline/preload> [block_name]] %}
 
