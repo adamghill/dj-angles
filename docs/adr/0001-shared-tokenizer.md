@@ -15,7 +15,8 @@ Every step of `convert_template` finds tags in its own way, so they disagree abo
 | `slots.py` | a list of all tags, `_get_html_tags` | ends the tag | skipped |
 | `tags.py` | `get_tag_regex` | ends the tag | converted |
 
-That causes bugs which have to be fixed once for each step. These are still there after #34:
+That causes bugs which have to be fixed once for each step. These were still there after #34, and
+[#39](https://github.com/adamghill/dj-angles/pull/39) fixes them by using the regex from #34 for all steps:
 
 ```text
 <dj-form {% if n > 1 %}class='a'{% endif %}>
@@ -46,7 +47,8 @@ tokenize(html) -> list of tags
   a tag that is never closed can't take exponentially long.
 - It stays in Python, without a dependency.
 
-The reason is correctness, and not speed: the prototype is slower.
+The reason is correctness, and not speed: the prototype is slower. After #39 no known bug needs it, so it
+can wait until another one is found.
 
 ## What the prototype showed
 
@@ -58,9 +60,22 @@ It replaces how all three steps find tags, and changes nothing else.
 - **30,000 generated templates**, with and without slots: 94% have the same output. The differences that
   were looked at are fixes, or an unfinished tag such as `<dj-</p>`, which is now left alone. No `dj-` tag
   or attribute was missed that is converted today.
-- **It is slower:** 0.35 ms instead of 0.19 ms for `complex_angles.html`. Every step changes the
-  template, so it is tokenized again for each one. That is once per process for each template, with the
-  cached loader. A template with 1,000 mentions of `dj-if` in its text takes 0.04 instead of 0.47 seconds.
+- **It is slower:** 0.29 ms instead of 0.19 ms for `complex_angles.html`. That is once per process for each
+  template, with the cached loader. A template with 1,000 mentions of `dj-if` in its text takes 0.04
+  instead of 0.47 seconds.
+
+Where the time goes, and what can make it faster:
+
+| | Time |
+|---|---|
+| First version of the prototype | 0.36 ms |
+| One regex for all tags, and quoted values only when they are needed (done) | 0.29 ms |
+| Tokenize once instead of twice (estimate, not tried) | 0.25 ms |
+
+One pass takes 0.04 ms, and this template needs two, because `dj-if` changes it before `tags.py` runs. The
+tokens are cached, so a step that changes nothing is free. To tokenize once, move the positions of the
+tokens after each step, or collect the edits of all steps and apply them together. Neither is worth it at
+first: it saves 0.04 ms, and wrong positions would be a new kind of bug.
 
 **It doesn't fix `Attributes`**, which splits what is inside of a `dj-` tag at spaces, and drops a part
 that it has seen before. That is a separate bug, and a worse one:
@@ -72,8 +87,8 @@ that it has seen before. That is a separate bug, and a worse one:
   -> <form {% if n %}a{% endif %} m %}b{%>
 ```
 
-A Django tag inside of `<dj-include>` can't work in any case, because it ends up inside of
-`{% include %}`. It should be an error.
+A `{% %}` in `<dj-include>` can't work in any case, because it ends up inside of `{% include %}`. Django
+already raises a `TemplateSyntaxError` for it.
 
 ## Alternatives considered
 
@@ -107,8 +122,8 @@ only parse, so compare them with the prototype and not with the whole conversion
 The output for the existing tests must not change, except for a bug that is fixed on purpose and listed in
 the changelog.
 
-1. Fix `Attributes`: keep `{% %}` and `{{ }}` together, and never drop a repeated one. Raise an error for a
-   `{% %}` in a tag that becomes a template tag, such as `<dj-include>`. This doesn't need the tokenizer.
+1. Fix `Attributes`: [#39](https://github.com/adamghill/dj-angles/pull/39). Keep `{% %}` and `{{ }}`
+   together, and don't drop a repeated one. This doesn't need the tokenizer.
 2. Add the tokenizer as its own module with its own tests, and use it in `slots.py`, which is off by
    default.
 3. `dj-if`, `dj-for` and `dj-value`. Remove `_find_tag_start` and the regexes for open tags.
