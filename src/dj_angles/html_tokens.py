@@ -1,8 +1,6 @@
 """Finds every tag in a template, once."""
 
 import re
-from bisect import bisect_right
-from dataclasses import dataclass, field
 from functools import lru_cache
 
 _DJANGO = r"\{%.*?%\}|\{\{.*?\}\}"
@@ -11,21 +9,27 @@ _SINGLE = rf"'(?:{_DJANGO}|[^'])*+'"
 _BALANCED = rf"{_DJANGO}|=\s*+(?:{_DOUBLE}|{_SINGLE}|(?![\"']))|(?<=\s)(?:{_DOUBLE}|{_SINGLE})"
 _NAME = r"(?P<name>[^\s<>/!={%\"'](?:[^\s<>/]|/(?!>))*+)"
 
-_TAG = re.compile(rf"<(?P<end>/?){_NAME}(?P<content>(?:{_BALANCED}|[^<>=\"'])*+)>")
-_TAG_STRAY = re.compile(rf"<(?P<end>/?){_NAME}(?P<content>(?:{_BALANCED}|[^<>=])*+)>")
+_TAG = re.compile(
+    rf"<(?P<end>/?){_NAME}(?:(?P<content>(?:{_BALANCED}|[^<>=\"'])*+)>|(?P<stray>(?:{_BALANCED}|[^<>=])*+)>)"
+)
 _VALUE = re.compile(rf"{_DJANGO}|(?:=\s*+|(?<=\s))(?P<value>{_DOUBLE}|{_SINGLE})")
 _START = re.compile(r"<(?=/?[^\s<>/!={%\"'])")
 
 
-@dataclass
 class HtmlToken:
-    name: str
-    content: str
-    start: int
-    content_start: int
-    end: int
-    is_end: bool
-    values: list[tuple[int, int]] = field(default_factory=list)
+    __slots__ = ("_values", "content", "content_start", "end", "html", "is_end", "name", "start")
+
+    def __init__(self, html, match):
+        group = "content" if match["content"] is not None else "stray"
+        self.html, self.name, self.content = html, match["name"], match[group]
+        self.start, self.end, self.content_start = match.start(), match.end(), match.start(group)
+        self.is_end, self._values = bool(match["end"]), None
+
+    @property
+    def values(self):
+        if self._values is None:
+            self._values = [m.span("value") for m in _VALUE.finditer(self.html, self.content_start, self.end - 1) if m["value"]]
+        return self._values
 
     def is_in_value(self, position):
         return any(start <= position < end for start, end in self.values)
@@ -33,26 +37,13 @@ class HtmlToken:
 
 def tokenize(html, start=0, end=None):
     tokens = []
-    end = len(html) if end is None else end
-    position = start
-
-    while match := _START.search(html, position, end):
-        position = match.start()
-        tag = _TAG.match(html, position, end) or _TAG_STRAY.match(html, position, end)
-
-        if not tag:
-            position += 1
-            continue
-
-        values = [m.span("value") for m in _VALUE.finditer(html, *tag.span("content")) if m["value"]]
-        tokens.append(HtmlToken(tag["name"], tag["content"], tag.start(), tag.start("content"), tag.end(), bool(tag["end"]), values))
-
-        for a, b in values:
-            if "<" in html[a:b]:
-                tokens.extend(tokenize(html, a + 1, b - 1))
-
-        position = tag.end()
-
+    for match in _TAG.finditer(html, start, len(html) if end is None else end):
+        token = HtmlToken(html, match)
+        tokens.append(token)
+        if "<" in token.content:
+            for a, b in token.values:
+                if "<" in html[a:b]:
+                    tokens.extend(tokenize(html, a + 1, b - 1))
     return tokens
 
 
@@ -87,7 +78,7 @@ class TagFinder:
 
     def finditer(self, html, start=0, end=None):
         end = len(html) if end is None else end
-        for token in sorted(get_tokens(html), key=lambda t: t.start):
+        for token in get_tokens(html):
             if token.start >= start and token.end <= end and (m := self.pattern.fullmatch(token.name)):
                 yield _Match(html, token, m["rest_"])
 
