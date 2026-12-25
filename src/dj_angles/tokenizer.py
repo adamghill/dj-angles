@@ -29,6 +29,12 @@ def yield_tokens(
         A generator of tokens.
     """
 
+    if breaking_character not in s:
+        if s:
+            yield s
+
+        return
+
     quote_tracker = QuoteTracker()
     parenthesis_count = 0
     token = ""
