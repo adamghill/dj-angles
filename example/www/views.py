@@ -46,3 +46,11 @@ def ajax_form_upload(request):
     return render(
         request, "www/components/ajax-form-upload.html", {"file": request.FILES.get("file")}
     )
+
+
+def attributes(request):
+    count = request.GET.get("count", "")
+    count = min(int(count), len(COLORS)) if count.isdecimal() else 2
+    context = {"count": count, "colors": COLORS[:count], "rows": [[1, 2, 3], [4, 5, 6]]}
+
+    return render(request, "www/attributes.html", context)
