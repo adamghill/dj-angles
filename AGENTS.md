@@ -56,8 +56,8 @@ and each `<slot>` finds its content in Django's render context.
   and HTML escaping doesn't prevent that. Use `escape_template_text`.
 - **A tag that isn't understood is an error or is left alone.** Never output half of it.
 - An empty string from a mapper removes the tag.
-- To find where an HTML tag ends, use `TAG_CONTENT_REGEX`: a quoted attribute can contain `>`.
-  For an element with a `dj-` attribute use `TAG_WITH_DJANGO_CONTENT_REGEX`: `{% if a > b %}` can too.
+- To find where an HTML tag ends, use `TAG_CONTENT_REGEX`: a quoted attribute and `{% if a > b %}` can
+  contain `>`.
 - A `dj-` attribute that isn't inside of a tag is text. Never replace it.
 
 ## Django internals

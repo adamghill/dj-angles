@@ -7,6 +7,31 @@ from dj_angles.tokenizer import yield_tokens
 VALID_ATTRIBUTE_TOKEN_COUNT = 2
 
 
+def _split_attributes(template_tag_args: str) -> list[str]:
+    """Split a string at the spaces between attributes, but not around a `=`, e.g. `a = 'b'`."""
+
+    parts: list[str] = []
+
+    for part in yield_tokens(template_tag_args, " ", handle_django=True):
+        part = part.strip()  # noqa: PLW2901
+
+        if not part:
+            continue
+
+        if parts and "{%" not in parts[-1]:
+            # A `=` at the end of a value, e.g. `href=/a?b=`, doesn't continue
+            is_before_value = parts[-1].find("=") == len(parts[-1]) - 1
+            is_after_key = part.startswith("=") and "=" not in parts[-1]
+
+            if is_before_value or is_after_key:
+                parts[-1] += part
+                continue
+
+        parts.append(part)
+
+    return parts
+
+
 class Attribute:
     """Encapsulates an attribute in an element. Attributes are a key-value pair, but the value can be
     `None`.
@@ -16,6 +41,8 @@ class Attribute:
         - `<dj-include 'partial.html' shadow>` has 2 attributes: `'partial.html'` and `shadow`. The value is `None`.
         - `<dj-include 'partial.html' shadow test=True>` has 3 attributes: `'partial.html'`, `shadow`, `test`.\
             The first 2 attributes have a value of `None`, but `test` has a value of `True`.
+        - `<dj-form {% if a %}hidden{% endif %}>` has 1 attribute, and the value is `None`. What is inside of a\
+            Django tag, or directly next to it, is not parsed.
     """
 
     key: str
@@ -28,17 +55,23 @@ class Attribute:
     """Whether or not the attribute has a value."""
 
     def __init__(self, attribute: str):
-        tokens = tuple(yield_tokens(attribute, "="))
+        if attribute.startswith("{%"):
+            self.key = attribute
+
+            return
+
+        tokens = tuple(yield_tokens(attribute, "=", handle_django=True))
 
         if not tokens:
             raise Exception("Invalid attribute")
-        elif len(tokens) > VALID_ATTRIBUTE_TOKEN_COUNT:
+        elif len(tokens) > VALID_ATTRIBUTE_TOKEN_COUNT and "{%" not in attribute:
             raise AssertionError(f"Invalid number of tokens in attribute: '{attribute}'")
 
         self.key = tokens[0]
 
         if len(tokens) > 1:
-            self.value = tokens[1]
+            # Everything after the first `=`, e.g. for `a='1'{% if b %}c='2'{% endif %}`
+            self.value = attribute[len(self.key) + 1 :]
             self.has_value = True
 
     def __str__(self):
@@ -57,7 +90,8 @@ class Attributes(Sequence):
     """The original attributes as an unparsed string."""
 
     def __init__(self, template_tag_args: str = ""):
-        self._attributes: dict[str, Attribute] = {}
+        # The key is the attribute's key, or a unique tuple if it is repeated
+        self._attributes: dict[str | tuple[str, int], Attribute] = {}
 
         self.template_tag_args = template_tag_args
         self.parse()
@@ -65,16 +99,17 @@ class Attributes(Sequence):
     def parse(self):
         """Parse the attributes string to generate a list of :obj:`~dj_angles.attributes.Attribute` objects."""
 
-        for arg in yield_tokens(self.template_tag_args, " "):
-            arg = arg.strip()  # noqa: PLW2901
+        # With a Django tag, e.g. `{% if a %} b='1' {% else %} b='2' {% endif %}`, a repeated attribute
+        # isn't a duplicate
+        has_django_tag = "{%" in self.template_tag_args
 
-            if not arg:
-                continue
-
+        for arg in _split_attributes(self.template_tag_args):
             attribute = Attribute(arg)
 
             if attribute.key not in self._attributes:
                 self._attributes[attribute.key] = attribute
+            elif has_django_tag or attribute.key.startswith("{{"):
+                self._attributes[(attribute.key, len(self._attributes))] = attribute
 
     def has(self, name: str) -> bool:
         """Whether or not an there is an :obj:`~dj_angles.attributes.Attribute` by name.
