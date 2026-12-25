@@ -11,7 +11,11 @@ def mask_comments(html: str, initial_tag_regex: str = r"(dj-)") -> tuple[str, li
     Returns:
         A tuple containing the masked HTML string and a list of original comments.
     """
-    comments = []
+    comments: list[str] = []
+    lower_html = html.lower()
+
+    if "{#" not in html and "comment" not in lower_html and "verbatim" not in lower_html:
+        return html, comments
 
     # Combined pattern for all comment types
     # 1. Django comment block start: {% comment %}
