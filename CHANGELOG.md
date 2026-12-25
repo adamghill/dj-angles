@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.29.0
+
 - **Security:** Fix error boundaries executing template tags in an error message, or in the output of the template in `default`. Data from the database that is in either one could run any template tag, including `{% model %}`, or add a `<script>`.
 - **Security:** Only show the details of an error in an error boundary if `DEBUG` is `True`. Otherwise they are logged.
 - **Security:** Escape the output of `{% view %}` if the response isn't HTML, e.g. `JsonResponse`.
