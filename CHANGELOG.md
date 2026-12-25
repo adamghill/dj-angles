@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix `dj-if`, `dj-for` and `dj-value` being replaced in text, scripts and attribute values, instead of only as an attribute.
+- Fix `dj-if`, `dj-for` and `dj-value` before a Django tag with a `>`, e.g. `<p dj-if="a" {% if b > 1 %}hidden{% endif %}>`.
 - Add `dj-cinch` integration.
 - Fix `<dj-form ajax>` leaving out `</ajax-form>`, which could remove the content after the form when it was submitted.
 

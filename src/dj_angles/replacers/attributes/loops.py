@@ -43,6 +43,11 @@ def replace_loops(html: str) -> str:
         else:
             continue
 
+        base = Element.from_match(html, match, attr_type)
+
+        if base is None:
+            continue
+
         expression = (
             match.group("double_quote")
             or match.group("single_quote")
@@ -58,7 +63,6 @@ def replace_loops(html: str) -> str:
             attr_name = match.group(1)
             raise AssertionError(f"{attr_name} attribute value must be quoted")
 
-        base = Element.from_match(html, match, attr_type)
         elements.append(
             ForElement(
                 tag_name=base.tag_name,
