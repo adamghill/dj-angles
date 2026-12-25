@@ -36,19 +36,6 @@ def test_get_template_loaders_default_debug_false(settings):
 
 
 @patch("dj_angles.settings.is_module_available")
-def test_get_template_loaders_with_bird(mock_is_module_available):
-    def side_effect(name):
-        return name == "django_bird.loader"
-
-    mock_is_module_available.side_effect = side_effect
-
-    loaders = get_template_loaders(cached=False)
-    assert "django_bird.loader.BirdLoader" in loaders
-    # Ensure it is inserted at the correct position (index 1)
-    assert loaders[1] == "django_bird.loader.BirdLoader"
-
-
-@patch("dj_angles.settings.is_module_available")
 def test_get_template_loaders_with_components(mock_is_module_available):
     def side_effect(name):
         return name == "django_components"

@@ -54,7 +54,7 @@ dev = [
     "nox",
     "tzdata",
     # The libraries that dj-angles integrates with
-    "django-bird",
+    "django-bird>=0.14",
     "django-components",
     "django-compressor",
     "django-template-partials",
@@ -77,7 +77,7 @@ docs = [
 
 [project.optional-dependencies]
 bird = [
-  "django-bird >= 0",
+  "django-bird >= 0.14",
 ]
 template-partials = [
   "django-template-partials >= 0",

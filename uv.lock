@@ -249,7 +249,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=5.2" },
-    { name = "django-bird", marker = "extra == 'bird'", specifier = ">=0" },
+    { name = "django-bird", marker = "extra == 'bird'", specifier = ">=0.14" },
     { name = "django-components", marker = "extra == 'components'", specifier = ">=0" },
     { name = "django-compressor", marker = "extra == 'compressor'", specifier = ">=0" },
     { name = "django-template-partials", marker = "extra == 'template-partials'", specifier = ">=0" },
@@ -259,7 +259,7 @@ provides-extras = ["bird", "template-partials", "components", "viewcomponent", "
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "django-bird" },
+    { name = "django-bird", specifier = ">=0.14" },
     { name = "django-components" },
     { name = "django-compressor" },
     { name = "django-template-partials" },
@@ -471,7 +471,7 @@ dependencies = [
 requires-dist = [
     { name = "dj-angles", editable = "." },
     { name = "django", specifier = ">=6" },
-    { name = "django-bird", specifier = ">=0.1.0" },
+    { name = "django-bird", specifier = ">=0.14" },
     { name = "django-components", specifier = ">=0.146.0" },
     { name = "django-viewcomponent", specifier = ">=0" },
 ]
