@@ -11,8 +11,11 @@ from functools import lru_cache
 
 from dj_angles.htmls import DJANGO_REGEX, VOID_ELEMENTS
 
-_DOUBLE_QUOTED = rf'"(?:{DJANGO_REGEX}|[^"])*+"'
-_SINGLE_QUOTED = rf"'(?:{DJANGO_REGEX}|[^'])*+'"
+# These read as many characters as possible at once, e.g. `[^"{]*+`, and only try the alternatives for a
+# character that can start one of them. The `*+` never tries another way to match the same text, which
+# would take exponentially long for a tag that is never closed.
+_DOUBLE_QUOTED = rf'"[^"{{]*+(?:(?:{DJANGO_REGEX}|\{{)[^"{{]*+)*+"'
+_SINGLE_QUOTED = rf"'[^'{{]*+(?:(?:{DJANGO_REGEX}|\{{)[^'{{]*+)*+'"
 
 # A quote starts a value after a `=` or a space, so it doesn't in `title=it's`
 _VALUE = rf"=\s*+(?:{_DOUBLE_QUOTED}|{_SINGLE_QUOTED})|(?<=\s)(?:{_DOUBLE_QUOTED}|{_SINGLE_QUOTED})"
@@ -21,19 +24,20 @@ _VALUE = rf"=\s*+(?:{_DOUBLE_QUOTED}|{_SINGLE_QUOTED})|(?<=\s)(?:{_DOUBLE_QUOTED
 _UNCLOSED = r"""=(?=\s*+(?:"(?![^"]*")|'(?![^']*')))"""
 
 # The parts of the inside of a tag. A `/` before the `>` is not included, and a `<` means that this
-# wasn't a tag, e.g. `a<b` in a script. The `*+` never tries another way to match the same text, which
-# would take exponentially long for a tag that is never closed.
-_PART = rf"{DJANGO_REGEX}|{_VALUE}|=(?!\s*+[\"'])|/(?!>)"
-_BALANCED = rf"(?:{_PART}|[^<>=/\"'])*+"
-_WITH_STRAY_QUOTE = rf"(?:{_PART}|{_UNCLOSED}|[^<>=/])*+"
+# wasn't a tag, e.g. `a<b` in a script.
+_PART = rf"[^<>=/\"'{{]++|{_VALUE}|=(?!\s*+[\"'])|/(?!>)|{DJANGO_REGEX}|\{{"
+_BALANCED = rf"(?:{_PART})*+"
+_WITH_STRAY_QUOTE = rf"(?:{_PART}|{_UNCLOSED}|[\"'])*+"
 
-_TAG = (
-    rf"<(?P<end>/?)(?P<name>(?![\s!=\"'])(?:{DJANGO_REGEX}|[^\s<>/]|/(?!>))++)"
-    rf"(?P<attributes>{_BALANCED}(?=/?>)|{_WITH_STRAY_QUOTE})(?P<self_closing>/?)>"
-)
+_NAME = rf"(?![\s!=\"'])(?:[^\s<>/{{]++|{DJANGO_REGEX}|\{{|/(?!>))++"
 
+# A comment, a Django tag, or a HTML tag. Only a HTML tag has groups: the `/` of an end tag, the name, the
+# attributes, and the `/` of a self-closing tag. Each alternative has to start with a plain character,
+# because then Python skips to the next `<` or `{` instead of trying to match at every position.
 _TOKEN_PATTERN = re.compile(
-    rf"(?P<skipped><!--.*?-->|{DJANGO_REGEX})|{_TAG}", flags=re.IGNORECASE | re.DOTALL
+    rf"<!--.*?-->|{DJANGO_REGEX}"
+    rf"|<(/?)({_NAME})({_BALANCED}(?=/?>)|{_WITH_STRAY_QUOTE})(/?)>",
+    flags=re.DOTALL,
 )
 _VALUE_PATTERN = re.compile(rf"{DJANGO_REGEX}|{_VALUE}")
 _ATTRIBUTE_PATTERN = re.compile(
@@ -132,11 +136,11 @@ def _find_tags(html: str, start: int, end: int, region: int) -> list[HtmlTag]:
         position = None
 
         for match in matches:
-            skipped, end_slash, name, attributes, slash = match.groups()
+            end_slash, name, attributes, slash = match.groups()
             tag_start, tag_end = match.span()
 
-            if skipped:
-                if "<" in skipped[1:]:
+            if name is None:
+                if html.find("<", tag_start + 1, tag_end) != -1:
                     tags.extend(_find_tags(html, tag_start + 1, tag_end, tag_start + 1))
 
                 continue
