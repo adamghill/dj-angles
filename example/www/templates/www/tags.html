@@ -1,0 +1,77 @@
+<dj-extends parent='www/base.html' />
+{% load static %}
+
+<dj-block name='content'>
+  <p>
+    Demonstrate the tags for Django's built-in template tags and static files.
+  </p>
+
+
+  <!-- image -->
+  <h3>dj-image</h3>
+
+  <p>
+    The path is for a static file. <code>dj-image</code> and <code>dj-css</code> need <code>{% templatetag openblock %} load static {% templatetag closeblock %}</code>.
+  </p>
+
+  <pre>&lt;dj-image src='img/angles.svg' alt='Angle brackets' width='120' /&gt;</pre>
+
+  <dj-image src='img/angles.svg' alt='Angle brackets' width='120' />
+
+
+  <!-- css -->
+  <h3>dj-css</h3>
+
+  <pre>&lt;dj-css href='css/tags.css' /&gt;</pre>
+
+  <dj-css href='css/tags.css' />
+  <p class='from-dj-css'>The green line comes from <code>css/tags.css</code>.</p>
+
+
+  <!-- now -->
+  <h3>dj-now</h3>
+
+  <pre>&lt;dj-now 'Y-m-d H:i:s' /&gt;</pre>
+
+  <p><dj-now 'Y-m-d H:i:s' /></p>
+
+
+  <!-- lorem -->
+  <h3>dj-lorem</h3>
+
+  <pre>&lt;dj-lorem 8 w random /&gt;</pre>
+
+  <p><dj-lorem 8 w random /></p>
+
+
+  <!-- filter -->
+  <h3>dj-filter</h3>
+
+  <pre>&lt;dj-filter upper&gt;this is written in lower case&lt;/dj-filter&gt;</pre>
+
+  <p><dj-filter upper>this is written in lower case</dj-filter></p>
+
+
+  <!-- verbatim -->
+  <h3>dj-verbatim</h3>
+
+  <p>
+    Template syntax is not rendered.
+  </p>
+
+  <pre>{% verbatim %}&lt;dj-verbatim&gt;{{ request.path }}&lt;/dj-verbatim&gt;{% endverbatim %}</pre>
+
+  <p><dj-verbatim>{{ request.path }}</dj-verbatim></p>
+
+
+  <!-- comment -->
+  <h3>dj-comment</h3>
+
+  <p>
+    Unlike an HTML comment, this is not sent to the browser.
+  </p>
+
+  <pre>&lt;dj-comment&gt;You can't see this.&lt;/dj-comment&gt;</pre>
+
+  <dj-comment>You can't see this.</dj-comment>
+</dj-block>
