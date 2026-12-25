@@ -10,5 +10,6 @@ urlpatterns = [
     path("ajax-form/upload", views.ajax_form_upload, name="ajax_form_upload"),
     path("attributes", views.attributes, name="attributes"),
     path("expressions", views.expressions, name="expressions"),
+    path("forms", views.forms, name="forms"),
     re_path(r".*", views.view),
 ]

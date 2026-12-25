@@ -33,6 +33,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "dj_angles.middleware.RequestMethodMiddleware",
+    "dj_angles.middleware.RequestAJAXMiddleware",
 ]
 
 ROOT_URLCONF = "project.urls"
