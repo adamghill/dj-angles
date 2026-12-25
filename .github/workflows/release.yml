@@ -16,8 +16,8 @@ jobs:
       id-token: write
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
       - name: Check the tag matches the version
         run: |
           version=$(uvx --from toml-cli toml get --toml-path pyproject.toml project.version)
