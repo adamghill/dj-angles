@@ -15,4 +15,4 @@ Check out [django-lib-conventions](https://github.com/adamghill/django-lib-conve
 1. `just matrix`
 1. `just docs-build`
 1. `just release X.Y.Z`
-1. `git push origin main vX.Y.Z`, which starts the GitHub Action that publishes to PyPI and creates the GitHub release
+1. `git push origin main X.Y.Z`, which starts the GitHub Action that publishes to PyPI and creates the GitHub release
