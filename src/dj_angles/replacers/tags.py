@@ -88,7 +88,7 @@ def replace_tags(
 
     matches_to_skip = 0
 
-    for match in re.finditer(tag_regex, html):
+    for match in tag_regex.finditer(html):
         if matches_to_skip > 0:
             matches_to_skip -= 1
             continue

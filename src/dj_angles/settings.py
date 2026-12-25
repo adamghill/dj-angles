@@ -71,19 +71,6 @@ def get_tag_regex():
     if initial_tag_regex is None:
         initial_tag_regex = ""
 
-    # A `/` is part of the tag name unless it is the end of a self-closing tag
-    tag_name_regex = r"(?P<tag_name>(?:[^\s>/]|/(?!>))+)"
+    from dj_angles.html_tokens import TagFinder
 
-    # `template_tag_args` includes the whitespace around the arguments because matching it separately
-    # with `\s*` is very slow for a tag that is never closed
-    tag_regex = (
-        rf"</?({initial_tag_regex}{tag_name_regex})(?P<template_tag_args>{TAG_CONTENT_REGEX}*?)/?>"
-    )
-
-    @lru_cache(maxsize=32)
-    def _compile_regex(_tag_regex):
-        """Silly internal function to cache the compiled regex."""
-
-        return re.compile(_tag_regex, re.DOTALL)
-
-    return _compile_regex(tag_regex)
+    return TagFinder(initial_tag_regex)

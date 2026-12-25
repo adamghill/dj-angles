@@ -76,13 +76,14 @@ class Element:
         Returns `None` if the match is not an attribute, e.g. it is in text.
         """
 
-        tag_start = _find_tag_start(html, match.start())
+        from dj_angles.html_tokens import find_tag
 
-        if tag_start is None:
+        token = find_tag(html, match.start())
+
+        if token is None:
             return None
 
-        tag_end_match = _TAG_END_PATTERN.match(html, match.end())
-        tag_end = tag_end_match.end() if tag_end_match else html.find(">", match.end()) + 1
+        tag_start, tag_end = token.start, token.end
         full_end = cls._find_end(html, tag_start, tag_end)
 
         original_tag = html[tag_start:tag_end]

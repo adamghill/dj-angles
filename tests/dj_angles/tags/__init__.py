@@ -7,7 +7,7 @@ from dj_angles.tags import Tag
 
 def create_tag(html):
     tag_regex = get_tag_regex()
-    match = re.match(tag_regex, html)
+    match = tag_regex.match(html, 0)
 
     tag_html = html[match.start() : match.end()]
     tag_name = match.group("tag_name").strip()

@@ -51,6 +51,23 @@ class HtmlTag:
 
 
 def _get_html_tags(html: str) -> list[HtmlTag]:
+    from dj_angles.html_tokens import get_tokens
+
+    skip = [m.span() for m in re.finditer(r"<!--.*?-->|\{%.*?%\}|\{\{.*?\}\}", html, re.S)]
+    result, last_end = [], 0
+    for t in sorted(get_tokens(html), key=lambda t: t.start):
+        if t.start < last_end or any(a <= t.start < b for a, b in skip):
+            continue
+        name, end, closed = t.name.lower(), t.end, t.content.endswith("/")
+        if name in ("script", "style", "textarea") and not t.is_end:
+            if m := re.compile(rf"</{name}\s*>", re.I).search(html, end):
+                end, closed = m.end(), True
+        result.append(HtmlTag(name, t.content, t.start, end, t.is_end, closed or name in VOID_ELEMENTS))
+        last_end = end
+    return result
+
+
+def _old_get_html_tags(html: str) -> list[HtmlTag]:
     tags = []
 
     for match in _TOKEN_PATTERN.finditer(html):
