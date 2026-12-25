@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.28.0
+
 - **Breaking:** Remove support for Python 3.10 and for Django before 5.2.
 - **Breaking:** Remove support for `django-bird` before 0.14. `get_template_loaders` no longer adds its template loader, which 0.14 removed.
 - **Breaking:** Escape the output of `{% call %}` and `{% model %}` in the same way as `{{ variable }}`. Return HTML from a function with `format_html` or `mark_safe`.
