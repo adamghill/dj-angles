@@ -69,8 +69,12 @@ def map_form(tag: "Tag") -> str:
     # TODO: support url, reverse, etc?
 
     if tag.is_end:
-        if tag.start_tag and tag.start_tag.attributes.has("ajax"):
-            return "</ajax-form></form>"
+        if tag.start_tag:
+            # Mapping the start tag removed `ajax` from its attributes, so parse them again
+            tag.start_tag.parse_attributes()
+
+            if tag.start_tag.attributes.has("ajax"):
+                return "</form></ajax-form>"
 
         return "</form>"
 
