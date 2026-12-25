@@ -1,5 +1,6 @@
 from django.http import Http404
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 COLORS = ["red", "orange", "yellow", "green", "blue", "purple"]
@@ -54,3 +55,9 @@ def attributes(request):
     context = {"count": count, "colors": COLORS[:count], "rows": [[1, 2, 3], [4, 5, 6]]}
 
     return render(request, "www/attributes.html", context)
+
+
+def expressions(request):
+    context = {"name": request.GET.get("name", ""), "now": timezone.now()}
+
+    return render(request, "www/expressions.html", context)
