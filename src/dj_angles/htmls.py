@@ -12,13 +12,13 @@ import html
 TAG_CONTENT_REGEX = r"""(?:[^>"']|"[^"]*"|'[^']*'|"(?![^"]*")|'(?![^']*'))"""
 
 # A Django tag or variable. Django doesn't allow a newline inside of them.
-_DJANGO_REGEX = r"""\{%.*?%\}|\{\{.*?\}\}"""
+DJANGO_REGEX = r"""\{%.*?%\}|\{\{.*?\}\}"""
 
-_DOUBLE_QUOTED_REGEX = rf""""(?:{_DJANGO_REGEX}|[^"])*+\""""
-_SINGLE_QUOTED_REGEX = rf"""'(?:{_DJANGO_REGEX}|[^'])*+'"""
+_DOUBLE_QUOTED_REGEX = rf""""(?:{DJANGO_REGEX}|[^"])*+\""""
+_SINGLE_QUOTED_REGEX = rf"""'(?:{DJANGO_REGEX}|[^'])*+'"""
 
 _BALANCED_REGEX = (
-    rf"{_DJANGO_REGEX}"
+    rf"{DJANGO_REGEX}"
     rf"|=\s*+(?:{_DOUBLE_QUOTED_REGEX}|{_SINGLE_QUOTED_REGEX}|(?![\"']))"
     rf"|(?<=\s)(?:{_DOUBLE_QUOTED_REGEX}|{_SINGLE_QUOTED_REGEX})"
 )

@@ -16,6 +16,8 @@ class Attribute:
         - `<dj-include 'partial.html' shadow>` has 2 attributes: `'partial.html'` and `shadow`. The value is `None`.
         - `<dj-include 'partial.html' shadow test=True>` has 3 attributes: `'partial.html'`, `shadow`, `test`.\
             The first 2 attributes have a value of `None`, but `test` has a value of `True`.
+        - `<dj-form {% if a %}hidden{% endif %}>` has 1 attribute, and the value is `None`. What is inside of a\
+            Django tag, or directly next to it, is not parsed.
     """
 
     key: str
@@ -28,7 +30,16 @@ class Attribute:
     """Whether or not the attribute has a value."""
 
     def __init__(self, attribute: str):
-        tokens = tuple(yield_tokens(attribute, "="))
+        if attribute.startswith("{%"):
+            self.key = attribute
+
+            return
+
+        tokens = tuple(yield_tokens(attribute, "=", handle_django=True))
+
+        if len(tokens) > VALID_ATTRIBUTE_TOKEN_COUNT and "{%" in attribute:
+            # For example `a='1'{% if b %}c='2'{% endif %}`
+            tokens = (tokens[0], attribute[len(tokens[0]) + 1 :])
 
         if not tokens:
             raise Exception("Invalid attribute")
@@ -57,7 +68,8 @@ class Attributes(Sequence):
     """The original attributes as an unparsed string."""
 
     def __init__(self, template_tag_args: str = ""):
-        self._attributes: dict[str, Attribute] = {}
+        # The key is the attribute's key, or a unique tuple if it is repeated
+        self._attributes: dict[str | tuple[str, int], Attribute] = {}
 
         self.template_tag_args = template_tag_args
         self.parse()
@@ -65,7 +77,11 @@ class Attributes(Sequence):
     def parse(self):
         """Parse the attributes string to generate a list of :obj:`~dj_angles.attributes.Attribute` objects."""
 
-        for arg in yield_tokens(self.template_tag_args, " "):
+        # With a Django tag, e.g. `{% if a %} b='1' {% else %} b='2' {% endif %}`, a repeated attribute
+        # isn't a duplicate
+        has_django_tag = "{%" in self.template_tag_args
+
+        for arg in yield_tokens(self.template_tag_args, " ", handle_django=True):
             arg = arg.strip()  # noqa: PLW2901
 
             if not arg:
@@ -75,6 +91,8 @@ class Attributes(Sequence):
 
             if attribute.key not in self._attributes:
                 self._attributes[attribute.key] = attribute
+            elif has_django_tag or attribute.key.startswith("{{"):
+                self._attributes[(attribute.key, len(self._attributes))] = attribute
 
     def has(self, name: str) -> bool:
         """Whether or not an there is an :obj:`~dj_angles.attributes.Attribute` by name.

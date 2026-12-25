@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix parts of a `dj-` tag being removed if it has more than one Django tag or variable, e.g. `<dj-form data-a={{ a }} data-b={{ b }}>`.
+
 ## 0.29.0
 
 - **Security:** Fix error boundaries executing template tags in an error message, or in the output of the template in `default`. Data from the database that is in either one could run any template tag, including `{% model %}`, or add a `<script>`.
