@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix a `dj-` tag, or an element with a `slot` attribute, ending at a `>` inside of a Django tag, e.g. `<dj-form {% if a > 1 %}hidden{% endif %}>`, and at the wrong place for a quote on its own, e.g. `title=it's`.
 - Fix parts of a `dj-` tag being removed if it has more than one Django tag or variable, e.g. `<dj-form data-a={{ a }} data-b={{ b }}>`.
 
 ## 0.29.0

@@ -77,7 +77,7 @@ def get_tag_regex():
     # `template_tag_args` includes the whitespace around the arguments because matching it separately
     # with `\s*` is very slow for a tag that is never closed
     tag_regex = (
-        rf"</?({initial_tag_regex}{tag_name_regex})(?P<template_tag_args>{TAG_CONTENT_REGEX}*?)/?>"
+        rf"</?({initial_tag_regex}{tag_name_regex})(?P<template_tag_args>{TAG_CONTENT_REGEX})/?>"
     )
 
     @lru_cache(maxsize=32)

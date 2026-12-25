@@ -13,10 +13,10 @@ _TOKEN_PATTERN = re.compile(
     # The content of these isn't HTML
     r"|<(?P<raw_name>script|style|textarea)(?=[\s>])(?P<raw_attributes>"
     + TAG_CONTENT_REGEX
-    + r"*)>.*?</(?P=raw_name)\s*>"
+    + r"/?)>.*?</(?P=raw_name)\s*>"
     r"|<(?P<end>/?)(?P<name>[^\s<>/!{%](?:[^\s>/]|/(?!>))*)(?P<attributes>"
     + TAG_CONTENT_REGEX
-    + r"*)>",
+    + r"/?)>",
     flags=re.IGNORECASE | re.DOTALL,
 )
 

@@ -5,14 +5,10 @@ import html
 #
 # They don't use `QuoteTracker`, which `yield_tokens` is based on, because it handles a quote that is
 # never closed differently. For `<p title=it's>` it would be inside of quotes until the next `'` in the
-# template, and miss the `>`. `TAG_CONTENT_REGEX` is also a part of larger regexes.
-
-# The inside of an HTML tag up to, but not including, the `>` that ends it. A `>` in a quoted
-# attribute value doesn't end the tag. A quote that is never closed is treated like any other character.
-TAG_CONTENT_REGEX = r"""(?:[^>"']|"[^"]*"|'[^']*'|"(?![^"]*")|'(?![^']*'))"""
+# template, and miss the `>`. These regexes are also a part of larger ones.
 
 # A Django tag or variable. Django doesn't allow a newline inside of them.
-DJANGO_REGEX = r"""\{%.*?%\}|\{\{.*?\}\}"""
+DJANGO_REGEX = r"""\{%[^\n]*?%\}|\{\{[^\n]*?\}\}"""
 
 _DOUBLE_QUOTED_REGEX = rf""""(?:{DJANGO_REGEX}|[^"])*+\""""
 _SINGLE_QUOTED_REGEX = rf"""'(?:{DJANGO_REGEX}|[^'])*+'"""
@@ -29,6 +25,12 @@ _BALANCED_REGEX = (
 #
 # The `*+` never tries another way to match the same text, which would take exponentially long.
 TAG_WITH_DJANGO_CONTENT_REGEX = rf"(?:{_BALANCED_REGEX}|[^>=])*+"
+
+# The same, but without the `/` of a self-closing tag. A quote after a `=` that is never closed in the
+# rest of the template is treated like any other character, so that the tag is still found.
+TAG_CONTENT_REGEX = (
+    rf"(?:{_BALANCED_REGEX}|=(?=\s*+(?:\"(?![^\"]*\")|'(?![^']*')))|[^>=/]|/(?!>))*+"
+)
 
 # A tag from its `<` up to a position inside of it. It doesn't match if the tag has already ended, if
 # the position is inside of a quoted attribute value, or for a comment.
