@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from dj_angles.caseconverter.boundaries import (
     OnDelimeterLowercaseNext,
     OnUpperPrecededByLowerAppendLower,
@@ -22,6 +24,7 @@ class Kebab(CaseConverter):
         return c.lower()
 
 
+@lru_cache(maxsize=256)
 def kebabify(s, **kwargs):
     """Convert a string to kebab case
 

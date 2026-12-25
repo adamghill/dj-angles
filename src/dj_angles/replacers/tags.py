@@ -1,4 +1,5 @@
 import logging
+import re
 from collections import deque
 
 from django.template import Context, Origin, Template, TemplateDoesNotExist, TemplateSyntaxError
@@ -41,6 +42,10 @@ def _get_angles_tags(html: str) -> list[tuple[HtmlTag, str]]:
     prefix = get_tag_prefix_pattern()
     tags = []
     end = 0
+
+    if not re.search(rf"</?(?:{prefix.pattern})", html, flags=prefix.flags):
+        # Most of the time there is nothing to replace in plain HTML
+        return tags
 
     for html_tag in get_html_tags(html):
         if html_tag.start >= end and (name := html_tag.get_name_after(prefix)):
