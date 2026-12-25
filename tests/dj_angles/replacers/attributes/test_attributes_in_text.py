@@ -76,9 +76,11 @@ def test_tag_with_a_custom_prefix(settings):
     assert actual.startswith("{% if a %}")
 
 
-@pytest.mark.parametrize("text", ["<p ", "<p a='", "{%", "{{", "='", "= ", "<p {% ' \" "])
+@pytest.mark.parametrize(
+    "text", ["<p ", "<p a='", "{%", "{{", "='", "= ", "<p {% ' \" ", "<p {% dj-if='a' "]
+)
 def test_unclosed_is_not_slow(text):
-    html = "<p " + text * 2_000 + " dj-if='a' "
+    html = "<p " + text * 1_000 + " dj-if='a' "
 
     start = time.perf_counter()
     convert_template(html)

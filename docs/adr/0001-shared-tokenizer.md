@@ -1,13 +1,12 @@
 # 0001. Find tags once with a shared tokenizer, in Python
 
-Status: Prototype · 2026-12-25 ·
-[`e6ec251`](https://github.com/adamghill/dj-angles/commit/e6ec251c367876b03e16abc21d4bc40f00812c03) on
-[`tokenizer-prototype`](https://github.com/adamghill/dj-angles/tree/tokenizer-prototype). Follows
-[#34](https://github.com/adamghill/dj-angles/pull/34).
+Status: Accepted · 2026-12-25 · [`html_tags.py`](../../src/dj_angles/html_tags.py). Follows
+[#34](https://github.com/adamghill/dj-angles/pull/34) and
+[#39](https://github.com/adamghill/dj-angles/pull/39).
 
 ## Context
 
-Every step of `convert_template` finds tags in its own way, so they disagree about what a tag is:
+Every step of `convert_template` found tags in its own way, so they disagreed about what a tag is:
 
 | Step | How it finds a tag | `>` in `{% if a > b %}` | In a `<script>` or HTML comment |
 |---|---|---|---|
@@ -47,48 +46,26 @@ tokenize(html) -> list of tags
   a tag that is never closed can't take exponentially long.
 - It stays in Python, without a dependency.
 
-The reason is correctness, and not speed: the prototype is slower. After #39 no known bug needs it, so it
-can wait until another one is found.
+The reason is correctness, and not speed: it is slower.
 
-## What the prototype showed
+## Consequences
 
-It replaces how all three steps find tags, and changes nothing else.
+- **An element ends at its own end tag.** `<my-card dj-if="a">` ended at its start tag, because the regex
+  read its name as `my`, so its content was always shown. An end tag in a comment, a script or an
+  attribute value was used as well.
+- **All templates in the repo have the same output**, and so do 30,000 generated ones, except for the fixes
+  and for broken markup such as `<dj-</p>`, which is now left alone.
+- **It is slower**, once per process for each template with the cached loader:
 
-- **It works.** All 697 tests pass, and the three examples above are fixed. One test helper needed a
-  change, because it uses the regex from `get_tag_regex` directly.
-- **All 38 templates** in `tests/`, `example/` and `benchmarks/` are converted to the same output.
-- **30,000 generated templates**, with and without slots: 94% have the same output. The differences that
-  were looked at are fixes, or an unfinished tag such as `<dj-</p>`, which is now left alone. No `dj-` tag
-  or attribute was missed that is converted today.
-- **It is slower:** 0.29 ms instead of 0.19 ms for `complex_angles.html`. That is once per process for each
-  template, with the cached loader. A template with 1,000 mentions of `dj-if` in its text takes 0.04
-  instead of 0.47 seconds.
+| | Before | After |
+|---|---|---|
+| `complex_angles.html`, 1 KB | 0.20 ms | 0.33 ms |
+| 50 times `complex_angles.html`, 55 KB | 9 ms | 15 ms |
+| HTML without `dj-`, 100 KB | 7 ms | 19 ms |
 
-Where the time goes, and what can make it faster:
-
-| | Time |
-|---|---|
-| First version of the prototype | 0.36 ms |
-| One regex for all tags, and quoted values only when they are needed (done) | 0.29 ms |
-| Tokenize once instead of twice (estimate, not tried) | 0.25 ms |
-
-One pass takes 0.04 ms, and this template needs two, because `dj-if` changes it before `tags.py` runs. The
-tokens are cached, so a step that changes nothing is free. To tokenize once, move the positions of the
-tokens after each step, or collect the edits of all steps and apply them together. Neither is worth it at
-first: it saves 0.04 ms, and wrong positions would be a new kind of bug.
-
-**It doesn't fix `Attributes`**, which splits what is inside of a `dj-` tag at spaces, and drops a part
-that it has seen before. That is a separate bug, and a worse one:
-
-```text
-<dj-form data-a={{ a }} data-b={{ b }}>
-  -> <form data-a={{ a }} data-b={{ b>
-<dj-form {% if n %}a{% endif %} {% if m %}b{% endif %}>
-  -> <form {% if n %}a{% endif %} m %}b{%>
-```
-
-A `{% %}` in `<dj-include>` can't work in any case, because it ends up inside of `{% include %}`. Django
-already raises a `TemplateSyntaxError` for it.
+The tags are found again after each step that changes the template, and are cached otherwise. It could be
+done once by moving the positions of the tags after each step, but wrong positions would be a new kind of
+bug.
 
 ## Alternatives considered
 
@@ -115,28 +92,13 @@ only parse, so compare them with the prototype and not with the whole conversion
 - **Our own tokenizer in Rust: rejected.** It could save at most about 0.2 ms for a template like this,
   once per process, because Django's cached loader keeps the result. It would need wheels for each
   platform, and `dj-angles` is only Python now.
-- **Keep a regex for each step: the fallback.** This is fine if no more bugs of this kind are found.
-
-## Plan
-
-The output for the existing tests must not change, except for a bug that is fixed on purpose and listed in
-the changelog.
-
-1. Fix `Attributes`: [#39](https://github.com/adamghill/dj-angles/pull/39). Keep `{% %}` and `{{ }}`
-   together, and don't drop a repeated one. This doesn't need the tokenizer.
-2. Add the tokenizer as its own module with its own tests, and use it in `slots.py`, which is off by
-   default.
-3. `dj-if`, `dj-for` and `dj-value`. Remove `_find_tag_start` and the regexes for open tags.
-4. `tags.py`, last, because error boundaries convert their content by calling `replace_tags` again. Remove
-   `TAG_CONTENT_REGEX` and `get_tag_regex`, and update `AGENTS.md`.
-
-For each step, compare the old and new output for all templates in the repo and for generated ones.
+- **Keep a regex for each step: rejected.** #39 fixed the bugs that were known by then, but not the end tags.
 
 ## Watch out for
 
-- **Positions change after each step**, because every step gets the result of the one before. Tokenize
-  again for each step at first. One list for all steps means that all edits are applied together, and
-  the order for `dj-if` and `dj-for` on the same element has to stay the same.
+- **Positions change after each step**, because every step gets the result of the one before.
+  One list for all steps means that all edits are applied together, and the order for `dj-if` and `dj-for`
+  on the same element has to stay the same.
 - **A `dj-if` that isn't found shows content that should be hidden.** When a tag is ambiguous, e.g. with
   a quote that is never closed, prefer finding the attribute.
 - **A `<` that isn't in quotes ends the attempt to read a tag.** Otherwise `a<b` in a script takes the
@@ -144,8 +106,8 @@ For each step, compare the old and new output for all templates in the repo and 
 - **Tags inside of an attribute value are converted today**, so the tokenizer has to look there as well.
 - **`initial_tag_regex` can be anything**, such as `(dj-|\$)` or an empty string. A tag name can contain
   `/`, `:`, `.` and `!`.
-- **`QuoteTracker` was tried** for finding the end of a tag, and misses the `>` for `<p title=it's>`. The
-  reason is in `htmls.py`.
+- **`QuoteTracker` was tried** for finding the end of a tag, and misses the `>` for `<p title=it's>`. It
+  would be inside of quotes until the next `'` in the template.
 
 ## Open questions
 

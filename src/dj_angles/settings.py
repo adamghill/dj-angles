@@ -1,10 +1,8 @@
 import re
-from functools import lru_cache
 from typing import Any
 
 from django.conf import settings
 
-from dj_angles.htmls import TAG_CONTENT_REGEX
 from dj_angles.modules import is_module_available
 
 
@@ -63,27 +61,7 @@ def get_template_loaders(cached: bool | None = None) -> list[str] | list[tuple[s
     return loaders
 
 
-def get_tag_regex():
-    """Gets a compiled regex based on the `initial_tag_regex` setting or default of r'(dj-)'."""
+def get_tag_prefix_pattern() -> re.Pattern:
+    """Get what is before the name of a tag from the `initial_tag_regex` setting, e.g. `dj-`."""
 
-    initial_tag_regex = get_setting("initial_tag_regex", default=r"(dj-)")
-
-    if initial_tag_regex is None:
-        initial_tag_regex = ""
-
-    # A `/` is part of the tag name unless it is the end of a self-closing tag
-    tag_name_regex = r"(?P<tag_name>(?:[^\s>/]|/(?!>))+)"
-
-    # `template_tag_args` includes the whitespace around the arguments because matching it separately
-    # with `\s*` is very slow for a tag that is never closed
-    tag_regex = (
-        rf"</?({initial_tag_regex}{tag_name_regex})(?P<template_tag_args>{TAG_CONTENT_REGEX})/?>"
-    )
-
-    @lru_cache(maxsize=32)
-    def _compile_regex(_tag_regex):
-        """Silly internal function to cache the compiled regex."""
-
-        return re.compile(_tag_regex, re.DOTALL)
-
-    return _compile_regex(tag_regex)
+    return re.compile(get_setting("initial_tag_regex", default=r"(dj-)") or "", flags=re.DOTALL)

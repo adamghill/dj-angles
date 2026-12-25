@@ -80,6 +80,17 @@ class HtmlTag:
     def source(self) -> str:
         return self.html[self.start : self.end]
 
+    def get_name_after(self, prefix: re.Pattern) -> str | None:
+        """Get the name without a prefix, e.g. `include` for `dj-include`, or `None` if it isn't there."""
+
+        name_end = self.attributes_start
+        match = prefix.match(self.html, name_end - len(self.name))
+
+        if match is None or match.end() >= name_end:
+            return None
+
+        return self.html[match.end() : name_end]
+
     @property
     def is_html(self) -> bool:
         return self.region == HTML_REGION
@@ -112,42 +123,49 @@ class HtmlTag:
 
 
 def _find_tags(html: str, start: int, end: int, region: int) -> list[HtmlTag]:
+    # This is most of the time that it takes to convert a template
     tags: list[HtmlTag] = []
-    position = start
+    position: int | None = start
 
-    while match := _TOKEN_PATTERN.search(html, position, end):
-        position = match.end()
+    while position is not None:
+        matches = _TOKEN_PATTERN.finditer(html, position, end)
+        position = None
 
-        if match["skipped"]:
-            if "<" in match["skipped"][1:]:
-                inside = match.start() + 1
-                tags.extend(_find_tags(html, inside, position, inside))
+        for match in matches:
+            skipped, end_slash, name, attributes, slash = match.groups()
+            tag_start, tag_end = match.span()
 
-            continue
+            if skipped:
+                if "<" in skipped[1:]:
+                    tags.extend(_find_tags(html, tag_start + 1, tag_end, tag_start + 1))
 
-        tag = HtmlTag(
-            html=html,
-            name=match["name"],
-            attributes=match["attributes"],
-            start=match.start(),
-            attributes_start=match.start("attributes"),
-            end=position,
-            is_end=bool(match["end"]),
-            is_self_closing=bool(match["self_closing"]),
-            region=region,
-        )
-        tags.append(tag)
+                continue
 
-        if "<" in tag.attributes:
-            for value_start, value_end in tag._get_values():
-                tags.extend(_find_tags(html, value_start, value_end, value_start))
+            tag = HtmlTag(
+                html,
+                name,
+                attributes,
+                tag_start,
+                tag_end - 1 - len(slash) - len(attributes),
+                tag_end,
+                bool(end_slash),
+                bool(slash),
+                region,
+            )
+            tags.append(tag)
 
-        if not tag.is_end and not tag.is_self_closing:
-            end_pattern = _RAW_TEXT_END_PATTERNS.get(tag.name.lower())
+            if "<" in attributes:
+                for value_start, value_end in tag._get_values():
+                    tags.extend(_find_tags(html, value_start, value_end, value_start))
 
-            if end_pattern and (end_match := end_pattern.search(html, position, end)):
-                tags.extend(_find_tags(html, position, end_match.start(), position))
-                position = end_match.start()
+            if not end_slash and not slash and name.lower() in RAW_TEXT_ELEMENTS:
+                end_match = _RAW_TEXT_END_PATTERNS[name.lower()].search(html, tag_end, end)
+
+                if end_match:
+                    # Continue after the content, which has its own region
+                    position = end_match.start()
+                    tags.extend(_find_tags(html, tag_end, position, tag_end))
+                    break
 
     return tags
 

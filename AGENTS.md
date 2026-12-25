@@ -39,6 +39,9 @@ one before:
 4. `replacers/slots.py` puts template tags around `<slot>` and the content for slots.
 5. `replacers/tags.py` finds each tag, and calls the mapper for its name from `mappers/mapper.py`.
 
+`html_tags.py` finds the tags for steps 2, 4 and 5. It isn't an HTML parser, because a template isn't HTML
+until Django renders it (`docs/adr/0001-shared-tokenizer.md`).
+
 Steps collect `AtomicEdit`s with positions in the original string and apply them together.
 
 Slots are rendered by `templatetags/dj_angles_slots.py`, which the loader adds to the template
@@ -56,8 +59,8 @@ and each `<slot>` finds its content in Django's render context.
   and HTML escaping doesn't prevent that. Use `escape_template_text`.
 - **A tag that isn't understood is an error or is left alone.** Never output half of it.
 - An empty string from a mapper removes the tag.
-- To find where an HTML tag ends, use `TAG_CONTENT_REGEX`: a quoted attribute and `{% if a > b %}` can
-  contain `>`.
+- To find a tag, or the end tag for one, use `get_html_tags` and `find_end_index`, and never a new regex:
+  a quoted attribute and `{% if a > b %}` can contain `>`, and `</div>` can be in a comment or a script.
 - A `dj-` attribute that isn't inside of a tag is text. Never replace it.
 
 ## Django internals
