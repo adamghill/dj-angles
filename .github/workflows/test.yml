@@ -58,6 +58,7 @@ jobs:
           uvx ruff format --check src tests benchmarks conftest.py noxfile.py
 
   build:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
