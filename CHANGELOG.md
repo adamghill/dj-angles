@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add support for Python 3.15.
+
 ## 0.29.1
 
 - Fix `dj-if`, `dj-for` and `dj-value` only applying to the start tag if the name of the element has a `-` or a variable in it, e.g. `<my-card dj-if="a">` or `<h{{ level }} dj-if="a">`. The content of the element was always shown.
