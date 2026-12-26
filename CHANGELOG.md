@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.29.1
+
 - Fix `dj-if`, `dj-for` and `dj-value` only applying to the start tag if the name of the element has a `-` or a variable in it, e.g. `<my-card dj-if="a">` or `<h{{ level }} dj-if="a">`. The content of the element was always shown.
 - Fix an element with a `dj-` attribute ending at an end tag in a comment, a script or an attribute value, e.g. `<div dj-if="a"><!-- </div> --></div>`.
 - Leave a `dj-` tag that is never finished, or doesn't have a name, alone, e.g. `<dj-csrf</p>` or `<dj-->`.
