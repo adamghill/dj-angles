@@ -16,6 +16,10 @@ sync:
 test *ARGS:
     .venv/bin/python -m pytest {{ ARGS }}
 
+# The lines and branches the tests miss: test them, delete them, or leave them on purpose
+coverage *ARGS:
+    .venv/bin/python -m pytest --cov=dj_angles {{ ARGS }}
+
 # JavaScript tests (needs node, and has no dependencies)
 test-js:
     node --test tests/js/*.test.mjs
