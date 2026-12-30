@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.29.2
+
 - Add support for Python 3.15.
 
 ## 0.29.1
