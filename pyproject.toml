@@ -106,9 +106,9 @@ packages = ["src/dj_angles"]
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "CHANGELOG.md"]
 
-[tool.pytest.ini_options]
+[tool.pytest]
 testpaths = ["tests"]
-addopts = "--no-migrations --typeguard-packages=dj_angles"
+addopts = ["--no-migrations", "--typeguard-packages=dj_angles"]
 
 [tool.coverage.run]
 branch = true
