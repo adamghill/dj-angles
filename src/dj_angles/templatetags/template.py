@@ -1,6 +1,6 @@
 import logging
 
-from django.template import Node, NodeList, TemplateSyntaxError
+from django.template import Context, Node, NodeList, TemplateSyntaxError
 
 from dj_angles.evaluator import ParsedFunction
 from dj_angles.tokenizer import yield_tokens
@@ -16,7 +16,7 @@ class NodeListRenderer:
         self.parsed_function = parsed_function
         self.include_context = include_context
 
-    def render(self, context: dict) -> str:
+    def render(self, context: Context) -> str:
         return str(self.nodelist.render(context))
 
 

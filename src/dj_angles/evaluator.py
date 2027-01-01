@@ -1,6 +1,7 @@
 import ast
 import contextlib
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from dj_angles.tokenizer import yield_tokens
@@ -11,7 +12,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class EvaluatedFunction:
     function_name: str
-    args: list = field(default_factory=list)
+    args: "Iterable | TemplateVariable" = field(default_factory=list)  # not a list for `*args`
     kwargs: dict = field(default_factory=dict)
 
     def __iter__(self):
@@ -23,7 +24,7 @@ class EvaluatedFunction:
 @dataclass
 class Portion:
     name: str
-    args: list = field(default_factory=list)
+    args: "Iterable | TemplateVariable" = field(default_factory=list)  # not a list for `*args`
     kwargs: dict = field(default_factory=dict)
 
     def __init__(self, name: str):
@@ -140,7 +141,7 @@ def eval_function(function_string: str) -> EvaluatedFunction:
         Tuple of method_name, a list of arguments and a dict of keyword arguments.
     """
 
-    args: list = []
+    args: Iterable | TemplateVariable = []
     kwargs: dict = {}
 
     function_name = function_string.strip()
