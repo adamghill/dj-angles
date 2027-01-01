@@ -30,7 +30,7 @@ matrix *ARGS="-s tests":
 
 # Benchmarks, with compiled bytecode
 bench *ARGS:
-    env -u PYTHONDONTWRITEBYTECODE .venv/bin/python -m pytest benchmarks --benchmark-only {{ ARGS }}
+    env -u PYTHONDONTWRITEBYTECODE .venv/bin/python -m pytest benchmarks --benchmark-only --typeguard-packages= {{ ARGS }}
 
 # Lint Python
 lint:

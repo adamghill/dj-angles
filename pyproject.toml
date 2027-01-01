@@ -53,6 +53,7 @@ dev = [
     "pytest-django>=4.9",
     "pytest-benchmark>=4",
     "pytest-cov",
+    "typeguard>=4",
     "hypothesis>=6",
     "nox",
     "tzdata",
@@ -107,7 +108,7 @@ include = ["src", "tests", "CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--no-migrations"
+addopts = "--no-migrations --typeguard-packages=dj_angles"
 
 [tool.coverage.run]
 branch = true

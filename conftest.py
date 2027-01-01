@@ -1,9 +1,6 @@
 import pytest
 from django.conf import settings
 
-from dj_angles.mappers.mapper import clear_tag_map
-from dj_angles.templatetags.model import clear_models
-
 
 def pytest_configure():
     settings.configure(
@@ -62,6 +59,10 @@ def pytest_configure():
 
 @pytest.fixture(autouse=True)
 def reset_settings(settings):
+    # Not at the top of the file: typeguard can't check modules that are imported before it starts
+    from dj_angles.mappers.mapper import clear_tag_map
+    from dj_angles.templatetags.model import clear_models
+
     # Make sure that ANGLES is empty before every test
     settings.ANGLES = {
         "IS_IN_UNIT_TEST": True,

@@ -1,6 +1,4 @@
-from types import SimpleNamespace
-
-from django.template import Engine
+from django.template import Engine, Origin
 
 from dj_angles.template_loader import Loader
 
@@ -12,7 +10,7 @@ def test_get_contents_returns_original_when_no_angles(tmp_path):
 
     engine = Engine()
     loader = Loader(engine=engine)
-    origin = SimpleNamespace(name=str(template_path))
+    origin = Origin(name=str(template_path))
 
     actual = loader.get_contents(origin)
 
@@ -28,7 +26,7 @@ def test_get_contents_converts_when_angles_present(tmp_path):
 
     engine = Engine()
     loader = Loader(engine=engine)
-    origin = SimpleNamespace(name=str(template_path))
+    origin = Origin(name=str(template_path))
 
     actual = loader.get_contents(origin)
 
